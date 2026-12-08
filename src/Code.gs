@@ -23,14 +23,14 @@ const ATTENDANCE_STATUSES = {
 function onOpen() {
   try {
     const ui = SpreadsheetApp.getUi();
-    ui.createMenu('AttendFlow')
+    ui.createAddonMenu()
       .addItem('Open Attendance Tracker', 'openAttendanceTracker')
       .addItem('Mark Today\'s Attendance', 'openTodayAttendance')
       .addSeparator()
       .addItem('Student Roster Manager', 'openRosterManager')
       .addItem('Attendance Reports', 'openReportsDialog')
       .addSeparator()
-      .addItem('Find Attendance Patterns', 'findAttendancePatterns')
+      .addItem('Find Attendance Patterns', 'findAttendancePatternsFromMenu')
       .addItem('Export Reports', 'exportAttendanceReports')
       .addSeparator()
       .addItem('Settings', 'openSettings')
@@ -197,7 +197,7 @@ function addStudent(studentData) {
       true
     ];
     
-    rosterSheet.appendRow(newRow);
+    rosterSheet.appendRow(sanitizeRowValues_(newRow));
     
     return {
       success: true,
@@ -640,14 +640,26 @@ function findAttendancePatterns() {
       return a.attendanceRate - b.attendanceRate;
     });
     
+    // Window statistics, computed from the same report the flags came from.
+    const rateTotal = reportResult.report.reduce((sum, r) => sum + (r.attendanceRate || 0), 0);
+    const averageAttendanceRate = reportResult.report.length ?
+      Math.round(rateTotal / reportResult.report.length) : 0;
+
+    const trackedDates = {};
+    reportResult.report.forEach(r => {
+      (r.details || []).forEach(d => { trackedDates[d.date] = true; });
+    });
+
     return {
       success: true,
       patterns: patterns,
       totalStudentsAnalyzed: reportResult.report.length,
       studentsAtRisk: patterns.length,
+      averageAttendanceRate: averageAttendanceRate,
+      daysTracked: Object.keys(trackedDates).length,
       analysisDate: new Date().toISOString()
     };
-    
+
   } catch (error) {
     console.error('Error finding attendance patterns:', error);
     return {
@@ -655,6 +667,71 @@ function findAttendancePatterns() {
       error: error.message
     };
   }
+}
+
+/**
+ * Runs the pattern analysis, writes the results to a report sheet and returns
+ * a serializable summary. This is what the sidebar calls — findAttendancePatterns
+ * on its own only computes data and displays nothing.
+ */
+function analyzeAttendancePatterns() {
+  const analysis = findAttendancePatterns();
+  if (!analysis.success) {
+    return analysis;
+  }
+
+  const sheetResult = createAttendancePatternsSheet(analysis.patterns);
+  if (!sheetResult.success) {
+    return {
+      success: false,
+      error: 'Patterns were analyzed but the report sheet could not be created: ' + sheetResult.error
+    };
+  }
+
+  try {
+    SpreadsheetApp.getActiveSpreadsheet().setActiveSheet(sheetResult.sheet);
+  } catch (error) {
+    console.error('Could not activate patterns sheet:', error);
+  }
+
+  // Note: sheetResult.sheet is a Sheet object and is deliberately not returned —
+  // it cannot cross google.script.run.
+  return {
+    success: true,
+    sheetName: sheetResult.sheetName,
+    patterns: analysis.patterns,
+    totalStudentsAnalyzed: analysis.totalStudentsAnalyzed,
+    studentsAtRisk: analysis.studentsAtRisk,
+    averageAttendanceRate: analysis.averageAttendanceRate,
+    daysTracked: analysis.daysTracked,
+    analysisDate: analysis.analysisDate
+  };
+}
+
+/**
+ * Menu entry point for "Find Attendance Patterns" — produces a visible result.
+ */
+function findAttendancePatternsFromMenu() {
+  const ui = SpreadsheetApp.getUi();
+  const result = analyzeAttendancePatterns();
+
+  if (!result.success) {
+    ui.alert('Attendance Patterns', 'Could not analyze attendance patterns: ' + result.error, ui.ButtonSet.OK);
+    return;
+  }
+
+  if (result.totalStudentsAnalyzed === 0) {
+    ui.alert('Attendance Patterns',
+      'No attendance was recorded in the last 30 days, so there is nothing to analyze.',
+      ui.ButtonSet.OK);
+    return;
+  }
+
+  ui.alert('Attendance Patterns',
+    `Analyzed ${result.totalStudentsAnalyzed} student(s) over the last 30 days.\n` +
+    `${result.studentsAtRisk} student(s) flagged.\n\n` +
+    `Results written to the "${result.sheetName}" sheet.`,
+    ui.ButtonSet.OK);
 }
 
 /**
@@ -973,4 +1050,52 @@ function getVersion() {
     name: 'AttendFlow',
     author: 'Isreal Oyarinde'
   };
+}
+/**
+ * Neutralises spreadsheet formula injection on the way into a cell.
+ *
+ * A cell whose value starts with = + - or @ is a formula, not text. Anything
+ * that reached this add-on from outside — something typed into a form, pasted
+ * from a spreadsheet, imported from a file — would otherwise be written as a
+ * LIVE formula: =IMPORTXML(...) can post a neighbouring cell to another site,
+ * and =HYPERLINK(...) puts a link in the sheet that its owner never wrote.
+ *
+ * A leading apostrophe tells Sheets to store the value as literal text. The
+ * apostrophe is a formatting marker, not part of the value, so what the user
+ * typed is what they read back.
+ */
+function sanitizeCellValue_(value) {
+  if (typeof value !== 'string') {
+    return value;
+  }
+  // A plain number, signed or not, cannot be a formula. Left alone so "-2"
+  // stays a number rather than becoming text.
+  if (/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(value.trim())) {
+    return value;
+  }
+  // The formula parser ignores leading whitespace, so look past it.
+  if (/^\s*[=+\-@]/.test(value)) {
+    return "'" + value;
+  }
+  return value;
+}
+
+/**
+ * sanitizeCellValue_ across one row.
+ */
+function sanitizeRowValues_(row) {
+  return (row || []).map(sanitizeCellValue_);
+}
+
+
+/**
+ * Runs once, the moment the add-on is installed.
+ *
+ * Without this the menu only appears the next time the file is opened, so a
+ * new user installs the add-on, looks at an unchanged spreadsheet, and
+ * reasonably concludes it is broken. onOpen builds the same menu, so this
+ * simply runs it now.
+ */
+function onInstall(e) {
+  onOpen(e);
 }

@@ -593,7 +593,7 @@
                 </div>
                 <div class="section-content">
                     <div class="date-selector">
-                        <input type="date" id="attendanceDate">
+                        <input type="date" id="attendanceDate" aria-label="Attendance date">
                         <button class="button secondary" onclick="loadAttendanceForDate()">Load</button>
                     </div>
                     <div class="help-text">
@@ -683,30 +683,30 @@
                     <div class="roster-form">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>First Name *</label>
+                                <label for="newFirstName">First Name *</label>
                                 <input type="text" id="newFirstName" placeholder="Enter first name">
                             </div>
                             <div class="form-group">
-                                <label>Last Name *</label>
+                                <label for="newLastName">Last Name *</label>
                                 <input type="text" id="newLastName" placeholder="Enter last name">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Student ID</label>
+                                <label for="newStudentId">Student ID</label>
                                 <input type="text" id="newStudentId" placeholder="Auto-generated">
                             </div>
                             <div class="form-group">
-                                <label>Grade</label>
+                                <label for="newGrade">Grade</label>
                                 <input type="text" id="newGrade" placeholder="e.g., 10th, Grade 5">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Parent Email</label>
+                            <label for="newParentEmail">Parent Email</label>
                             <input type="email" id="newParentEmail" placeholder="parent@email.com">
                         </div>
                         <div class="form-group">
-                            <label>Notes</label>
+                            <label for="newNotes">Notes</label>
                             <textarea id="newNotes" rows="2" placeholder="Optional notes about the student"></textarea>
                         </div>
                         <div class="button-group">
@@ -1243,11 +1243,12 @@
         function refreshSummary() {
             // Update summary statistics
             document.getElementById('totalStudents').textContent = students.length;
-            
-            // These would be calculated from actual data in a real implementation
-            document.getElementById('avgAttendance').textContent = '95%';
-            document.getElementById('daysTracked').textContent = '15';
-            document.getElementById('atRiskStudents').textContent = '2';
+
+            // Not computed until "Find Attendance Patterns" runs — show a dash
+            // rather than an invented figure.
+            document.getElementById('avgAttendance').textContent = '—';
+            document.getElementById('daysTracked').textContent = '—';
+            document.getElementById('atRiskStudents').textContent = '—';
         }
 
         function generateWeeklyReport() {
@@ -1259,8 +1260,31 @@
         }
 
         function findAttendancePatterns() {
-            google.script.run.findAttendancePatterns();
             showAlert('Analyzing attendance patterns... This may take a moment.', 'info');
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (!result || !result.success) {
+                        showAlert('Could not analyze patterns: ' + ((result && result.error) || 'unknown error'), 'error');
+                        return;
+                    }
+
+                    if (result.totalStudentsAnalyzed === 0) {
+                        showAlert('No attendance was recorded in the last 30 days, so there is nothing to analyze.', 'info');
+                        return;
+                    }
+
+                    document.getElementById('atRiskStudents').textContent = result.studentsAtRisk;
+                    document.getElementById('avgAttendance').textContent = result.averageAttendanceRate + '%';
+                    document.getElementById('daysTracked').textContent = result.daysTracked;
+
+                    showAlert(`${result.studentsAtRisk} of ${result.totalStudentsAnalyzed} student(s) flagged. Results written to the "${result.sheetName}" sheet.`, 'success');
+                })
+                .withFailureHandler(function(error) {
+                    console.error('Error analyzing attendance patterns:', error);
+                    showAlert('Error analyzing attendance patterns', 'error');
+                })
+                .analyzeAttendancePatterns();
         }
 
         function exportData() {
@@ -1307,10 +1331,10 @@
         }
 
         function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
+      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
 
         // Warn user about unsaved changes
         window.addEventListener('beforeunload', function(e) {
