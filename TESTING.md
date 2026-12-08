@@ -154,6 +154,8 @@ Ported onto the owner's version: the one-status-per-day rule, the time-zone-corr
 - AttendFlow sends no notifications to parents and has no scheduled reports; the roadmap in the original README (Google Classroom rosters, parent emails) is not implemented, and the `specs/` folder describes a much larger system.
 - Anyone who can edit the spreadsheet can mark attendance; the log records who saved each entry.
 
+**Fixed during the final review:** writing the "Attendance Report" and "Attendance Patterns" sheet cleared any existing sheet of that name, including one the user made. A sheet whose first cell is not AttendFlow's own report title is now left alone, with a message saying why (unit test added).
+
 ## Manual checklist (real Google Sheets)
 
 1. Install the test deployment and open a new spreadsheet: **Extensions > AttendFlow** shows Open Attendance Tracker, Mark Today's Attendance, Student Roster Manager, Attendance Reports, Find Attendance Patterns, Export Reports, Settings, About.

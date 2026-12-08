@@ -390,3 +390,9 @@ test('the manifest asks for the narrowest scopes and a UTC time zone', () => {
     'https://www.googleapis.com/auth/userinfo.email',
   ]);
 });
+
+test('report sheets: a sheet of the same name that AttendFlow did not write is never cleared', () => {
+  const rt = newRuntime({ spreadsheet: { name: 'Class 10B', sheets: { Sheet1: [['Notes']], 'Attendance Patterns': [['My own notes'], ['keep me']] } } });
+  assert.match(errorOf(() => rt.callFromClient('findAttendancePatterns')), /not written by AttendFlow, so it was left alone/);
+  assert.deepEqual(rt.values('Attendance Patterns'), [['My own notes'], ['keep me']]);
+});

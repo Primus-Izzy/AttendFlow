@@ -888,8 +888,17 @@ function analyzePatterns_(ctx, start, end) {
 // Report sheets
 // ---------------------------------------------------------------------------
 
-function getOrCreateSheet_(ss, name) {
-  return ss.getSheetByName(name) || ss.insertSheet(name);
+/**
+ * Returns AttendFlow's own report sheet, creating it when missing. A sheet of that name that AttendFlow
+ * did not write (its first cell does not start with the report's title) is left alone.
+ */
+function getReportSheet_(ss, name, titlePrefix) {
+  const sheet = ss.getSheetByName(name);
+  if (!sheet) return ss.insertSheet(name);
+  if (sheet.getLastRow() > 0 && String(sheet.getRange(1, 1).getValue()).indexOf(titlePrefix) !== 0) {
+    throw new Error(`A sheet named "${name}" already exists and was not written by AttendFlow, so it was left alone. Rename that sheet and run this again.`);
+  }
+  return sheet;
 }
 
 function ensureColumns_(sheet, count) {
@@ -897,7 +906,7 @@ function ensureColumns_(sheet, count) {
 }
 
 function writeReportSheet_(ctx, report) {
-  const sheet = getOrCreateSheet_(ctx.ss, REPORT_SHEET);
+  const sheet = getReportSheet_(ctx.ss, REPORT_SHEET, 'Attendance report');
   sheet.clear();
   const title = ['Attendance report', ctx.settings.schoolName, ctx.settings.teacherName].filter(Boolean).join(' - ');
   const policy = ctx.settings.excludeExcusedFromRate ? 'excused absences are not counted' : 'excused absences count as absences';
@@ -946,7 +955,7 @@ function writeReportSheet_(ctx, report) {
 }
 
 function writePatternsSheet_(ctx, analysis) {
-  const sheet = getOrCreateSheet_(ctx.ss, PATTERNS_SHEET);
+  const sheet = getReportSheet_(ctx.ss, PATTERNS_SHEET, 'Attendance patterns:');
   sheet.clear();
   sheet.clearConditionalFormatRules();
   const headers = ['Student ID', 'Student Name', 'Risk Level', 'Attendance Rate', 'Total Absences', 'Times Late', 'Recent Trend', 'Flags'];
