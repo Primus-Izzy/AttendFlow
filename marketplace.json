@@ -1,0 +1,70 @@
+{
+  "name": "AttendFlow",
+  "tagline": "Take student attendance in Sheets with reports and at-risk alerts",
+  "shortDescription": "Mark students present, absent, late or excused in a sidebar, keep a timestamped attendance log, and get reports, an attendance register and at-risk alerts for any date range.",
+  "description": "AttendFlow is a simple attendance tracker for teachers and tutors that works inside Google Sheets. Open the sidebar, pick a date, mark everyone present with one click and change the exceptions to absent, late or excused, with an optional note for each student.\n\nEvery save is logged with a timestamp and the name of the person who saved it, and each day gets a colour-coded sheet. Saving a day again replaces its statuses, so corrections never count twice.\n\nThe Reports dialog shows each student's present, late, absent and excused days and attendance rate for any period, with class totals and a day-by-day view for one student. Export it to a sheet with a per-student summary and an attendance register, ready to print or download.\n\nFind Attendance Patterns flags students with a low attendance rate, several absences in a row, frequent lateness or repeated Monday and Friday absences. You choose the thresholds, the number of days analysed and whether excused absences lower the rate.\n\nAttendFlow only works with the spreadsheet you open it in. Student data stays in that spreadsheet, and AttendFlow sends nothing anywhere.",
+  "category": "Teacher & admin tools",
+  "features": [
+    "Mark Present, Absent, Late or Excused for any date, with notes",
+    "Mark the whole class at once, then change the exceptions",
+    "Timestamped attendance log with who saved each entry",
+    "Corrections replace the day's statuses instead of counting twice",
+    "Reports for any date range with attendance rates and class totals",
+    "Export a per-student summary and an attendance register to a sheet",
+    "At-risk alerts for low attendance, consecutive absences and lateness",
+    "Adjustable thresholds and excused-absence policy",
+    "Student roster with automatic, never reused student IDs",
+    "Dates in the spreadsheet's time zone"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > AttendFlow > Open Attendance Tracker.",
+    "Replace the five example students in the Student Roster sheet with your class, or add them on the Roster tab.",
+    "Pick a date, click All Present, mark the exceptions and click Save Attendance.",
+    "Choose Extensions > AttendFlow > Attendance Reports to see a period and export it to a sheet.",
+    "Choose Extensions > AttendFlow > Find Attendance Patterns to list students at risk.",
+    "Adjust thresholds and report details in Extensions > AttendFlow > Settings."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the AttendFlow menu, the Attendance Tracker sidebar and the Reports and Settings dialogs inside Google Sheets."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Creates and updates the student roster, the attendance log, the daily attendance sheets and the report and patterns sheets in the spreadsheet where the add-on is used, and reads them for the sidebar and dialogs. It cannot access any other file."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/userinfo.email",
+      "why": "Reads the signed-in user's email address to record who saved each attendance entry in the attendance log."
+    }
+  ],
+  "dataUse": [
+    "AttendFlow reads and writes only the spreadsheet in which you use it.",
+    "Student names, IDs, contact details, attendance statuses and notes are stored in sheets of that spreadsheet in your Google account, visible to everyone the spreadsheet is shared with.",
+    "The attendance log records the email address of the person who saved each entry.",
+    "Settings and the last student number are stored in the spreadsheet's document properties.",
+    "No data leaves Google: AttendFlow sends no email, calls no external service and collects no analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "attendance",
+    "attendance tracker",
+    "student attendance",
+    "class register",
+    "roll call",
+    "absences",
+    "tardiness",
+    "teacher tools",
+    "classroom",
+    "Google Sheets add-on"
+  ],
+  "screenshot": {
+    "open": "openTodayAttendance",
+    "setup": [
+      {
+        "fn": "getStudentRoster",
+        "args": []
+      }
+    ]
+  }
+}

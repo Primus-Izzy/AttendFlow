@@ -1,0 +1,35 @@
+{
+  "name": "attendflow",
+  "displayName": "AttendFlow",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Mark students present, absent, late or excused in a sidebar, keep a timestamped attendance log, and get reports, an attendance register and at-risk alerts for any date range.",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://primus-izzy.github.io/AttendFlow/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Primus-Izzy/AttendFlow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Primus-Izzy/AttendFlow/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node tools/check-addon.mjs src",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:ui": "node --test \"test-ui/*.test.mjs\"",
+    "deploy": "node tools/deploy.mjs"
+  },
+  "devDependencies": {
+    "@google/clasp": "^3.4.1",
+    "@types/google-apps-script": "^2.0.18",
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
+    "globals": "^15.15.0",
+    "playwright": "^1.63.0",
+    "typescript": "^5.9.3"
+  }
+}

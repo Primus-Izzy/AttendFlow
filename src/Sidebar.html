@@ -5,588 +5,45 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AttendFlow - Attendance Tracker</title>
-    
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #202124;
-            background-color: #fafafa;
-            overflow-x: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);
-            color: white;
-            padding: 16px;
-            border-bottom: 1px solid #e0e0e0;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .header h1 {
-            font-size: 18px;
-            font-weight: 500;
-            margin: 0;
-            display: flex;
-            align-items: center;
-        }
-
-        .header .icon {
-            width: 20px;
-            height: 20px;
-            margin-right: 8px;
-            background: white;
-            border-radius: 4px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: #9c27b0;
-            font-weight: bold;
-        }
-
-        .container {
-            padding: 16px;
-            max-width: 100%;
-        }
-
-        .section {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .section-header {
-            background: #f8f9fa;
-            padding: 12px 16px;
-            border-bottom: 1px solid #e0e0e0;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .section-content {
-            padding: 16px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-            color: #3c4043;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #dadce0;
-            border-radius: 4px;
-            font-size: 14px;
-            font-family: inherit;
-            background: white;
-            transition: border-color 0.2s;
-        }
-
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: #1a73e8;
-            box-shadow: 0 0 0 1px #1a73e8;
-        }
-
-        .button {
-            background: #1a73e8;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            min-height: 36px;
-        }
-
-        .button:hover {
-            background: #1557b0;
-        }
-
-        .button:disabled {
-            background: #f1f3f4;
-            color: #5f6368;
-            cursor: not-allowed;
-        }
-
-        .button.secondary {
-            background: white;
-            color: #1a73e8;
-            border: 1px solid #dadce0;
-        }
-
-        .button.secondary:hover {
-            background: #f8f9fa;
-        }
-
-        .button.success {
-            background: #34a853;
-        }
-
-        .button.success:hover {
-            background: #137333;
-        }
-
-        .button.warning {
-            background: #fbbc04;
-            color: #202124;
-        }
-
-        .button.warning:hover {
-            background: #f9ab00;
-        }
-
-        .button.small {
-            padding: 4px 8px;
-            font-size: 12px;
-            min-height: 28px;
-        }
-
-        .button-group {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .tabs {
-            display: flex;
-            border-bottom: 1px solid #e0e0e0;
-            margin-bottom: 16px;
-            background: white;
-            border-radius: 8px 8px 0 0;
-        }
-
-        .tab {
-            flex: 1;
-            padding: 12px;
-            text-align: center;
-            background: #f8f9fa;
-            border: none;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 500;
-            color: #5f6368;
-            transition: all 0.2s;
-        }
-
-        .tab:first-child {
-            border-radius: 8px 0 0 0;
-        }
-
-        .tab:last-child {
-            border-radius: 0 8px 0 0;
-        }
-
-        .tab.active {
-            background: white;
-            color: #1a73e8;
-            border-bottom: 2px solid #1a73e8;
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .student-list {
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            max-height: 400px;
-            overflow-y: auto;
-            background: white;
-        }
-
-        .student-item {
-            padding: 12px;
-            border-bottom: 1px solid #f1f3f4;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .student-item:last-child {
-            border-bottom: none;
-        }
-
-        .student-item:hover {
-            background: #f8f9fa;
-        }
-
-        .student-info {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .student-avatar {
-            width: 32px;
-            height: 32px;
-            background: #e8eaed;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 500;
-            color: #5f6368;
-            font-size: 14px;
-        }
-
-        .student-details {
-            flex: 1;
-        }
-
-        .student-name {
-            font-weight: 500;
-            color: #202124;
-            margin-bottom: 2px;
-        }
-
-        .student-meta {
-            font-size: 12px;
-            color: #5f6368;
-        }
-
-        .attendance-controls {
-            display: flex;
-            gap: 4px;
-            align-items: center;
-        }
-
-        .status-button {
-            padding: 4px 8px;
-            border: 1px solid #dadce0;
-            border-radius: 4px;
-            background: white;
-            color: #5f6368;
-            font-size: 11px;
-            cursor: pointer;
-            transition: all 0.2s;
-            min-width: 60px;
-            text-align: center;
-        }
-
-        .status-button:hover {
-            border-color: #1a73e8;
-            background: #f8f9ff;
-        }
-
-        .status-button.active {
-            font-weight: 500;
-        }
-
-        .status-button.present.active {
-            background: #e8f5e8;
-            border-color: #34a853;
-            color: #137333;
-        }
-
-        .status-button.absent.active {
-            background: #fce8e6;
-            border-color: #ea4335;
-            color: #c62828;
-        }
-
-        .status-button.late.active {
-            background: #fff3e0;
-            border-color: #fbbc04;
-            color: #e8710a;
-        }
-
-        .status-button.excused.active {
-            background: #e8f0fe;
-            border-color: #4285f4;
-            color: #1557b0;
-        }
-
-        .date-selector {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .date-selector input[type="date"] {
-            flex: 1;
-        }
-
-        .attendance-summary {
-            background: #f8f9fa;
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            padding: 12px;
-            margin-bottom: 16px;
-        }
-
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            text-align: center;
-        }
-
-        .summary-item {
-            padding: 8px;
-            background: white;
-            border-radius: 4px;
-        }
-
-        .summary-number {
-            font-size: 18px;
-            font-weight: 500;
-            margin-bottom: 2px;
-        }
-
-        .summary-number.present { color: #34a853; }
-        .summary-number.absent { color: #ea4335; }
-        .summary-number.late { color: #fbbc04; }
-        .summary-number.excused { color: #4285f4; }
-
-        .summary-label {
-            font-size: 11px;
-            color: #5f6368;
-            text-transform: uppercase;
-        }
-
-        .bulk-actions {
-            background: #f8f9fa;
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            padding: 12px;
-            margin-bottom: 16px;
-        }
-
-        .bulk-actions h4 {
-            margin: 0 0 8px 0;
-            font-size: 13px;
-            color: #202124;
-        }
-
-        .quick-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .quick-action {
-            padding: 12px;
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-decoration: none;
-            color: #5f6368;
-            font-size: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .quick-action:hover {
-            border-color: #1a73e8;
-            color: #1a73e8;
-            background: #f8f9ff;
-        }
-
-        .quick-action .icon {
-            font-size: 20px;
-            margin-bottom: 4px;
-        }
-
-        .roster-form {
-            background: #f8f9fa;
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .alert {
-            padding: 12px 16px;
-            border-radius: 4px;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-        }
-
-        .alert.success {
-            background: #e8f5e8;
-            border: 1px solid #c3e6c3;
-            color: #137333;
-        }
-
-        .alert.error {
-            background: #fce8e6;
-            border: 1px solid #f9ab00;
-            color: #d93025;
-        }
-
-        .alert.info {
-            background: #e8f0fe;
-            border: 1px solid #aecbfa;
-            color: #1a73e8;
-        }
-
-        .alert.warning {
-            background: #fef7e0;
-            border: 1px solid #fdd663;
-            color: #e8710a;
-        }
-
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .spinner {
-            width: 24px;
-            height: 24px;
-            border: 2px solid #f1f3f4;
-            border-top: 2px solid #1a73e8;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 8px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: #5f6368;
-        }
-
-        .empty-state .icon {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 12px;
-            background: #f1f3f4;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-        }
-
-        .help-text {
-            font-size: 12px;
-            color: #5f6368;
-            margin-top: 8px;
-            line-height: 1.4;
-        }
-
-        .notes-input {
-            width: 100%;
-            margin-top: 4px;
-            font-size: 12px;
-            padding: 4px 8px;
-            min-height: 28px;
-            resize: none;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .fade-in {
-            animation: fadeIn 0.3s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .today-highlight {
-            background: linear-gradient(90deg, #e8f0fe, transparent);
-            border-left: 3px solid #1a73e8;
-        }
-    </style>
+    <?!= include('Styles') ?>
 </head>
-<body>
+<body data-initial-tab="<?= initialTab ?>">
     <div class="header">
         <h1><span class="icon">✓</span>Attendance Tracker</h1>
     </div>
 
     <div class="container">
+        <div id="alerts"></div>
+
         <!-- Quick Actions -->
         <div class="quick-actions">
-            <div class="quick-action" onclick="setTodaysDate()">
+            <button class="quick-action" onclick="setTodaysDate()">
                 <span class="icon">📅</span>
                 <span>Today's Date</span>
-            </div>
-            <div class="quick-action" onclick="markAllPresent()">
+            </button>
+            <button class="quick-action" onclick="markAllPresent()">
                 <span class="icon">✅</span>
                 <span>All Present</span>
-            </div>
-            <div class="quick-action" onclick="openReports()">
+            </button>
+            <button class="quick-action" onclick="openReports()">
                 <span class="icon">📊</span>
                 <span>View Reports</span>
-            </div>
-            <div class="quick-action" onclick="openSettings()">
+            </button>
+            <button class="quick-action" onclick="openSettings()">
                 <span class="icon">⚙️</span>
                 <span>Settings</span>
-            </div>
+            </button>
         </div>
 
         <!-- Navigation Tabs -->
         <div class="tabs">
-            <button class="tab active" onclick="switchTab('attendance')">Take Attendance</button>
-            <button class="tab" onclick="switchTab('roster')">Student Roster</button>
-            <button class="tab" onclick="switchTab('summary')">Summary</button>
+            <button class="tab active" data-tab="attendance" onclick="switchTab('attendance')">Attendance</button>
+            <button class="tab" data-tab="roster" onclick="switchTab('roster')">Roster</button>
+            <button class="tab" data-tab="summary" onclick="switchTab('summary')">Summary</button>
         </div>
 
         <!-- Take Attendance Tab -->
         <div class="tab-content active" id="attendanceTab">
-            <!-- Date Selection -->
             <div class="section">
                 <div class="section-header">
                     <span>📅 Attendance Date</span>
@@ -596,14 +53,12 @@
                         <input type="date" id="attendanceDate" aria-label="Attendance date">
                         <button class="button secondary" onclick="loadAttendanceForDate()">Load</button>
                     </div>
-                    <div class="help-text">
-                        💡 Select the date for which you want to mark attendance. Defaults to today.
-                    </div>
+                    <div class="help-text" id="dateHelp">Choose the date to mark. Saved attendance for that date is loaded automatically.</div>
                 </div>
             </div>
 
             <!-- Attendance Summary -->
-            <div class="attendance-summary" id="attendanceSummary" style="display: none;">
+            <div class="attendance-summary hidden" id="attendanceSummary">
                 <div class="summary-grid">
                     <div class="summary-item">
                         <div class="summary-number present" id="presentCount">0</div>
@@ -629,9 +84,9 @@
                 <h4>Quick Mark All Students:</h4>
                 <div class="button-group">
                     <button class="button success small" onclick="markAllStudents('Present')">All Present</button>
-                    <button class="button small" style="background: #ea4335;" onclick="markAllStudents('Absent')">All Absent</button>
+                    <button class="button danger small" onclick="markAllStudents('Absent')">All Absent</button>
                     <button class="button warning small" onclick="markAllStudents('Late')">All Late</button>
-                    <button class="button small" style="background: #4285f4;" onclick="markAllStudents('Excused')">All Excused</button>
+                    <button class="button excused small" onclick="markAllStudents('Excused')">All Excused</button>
                 </div>
             </div>
 
@@ -643,11 +98,9 @@
                 </div>
                 <div class="section-content">
                     <div class="student-list" id="studentList">
-                        <div class="loading">
-                            <div class="spinner"></div>
-                            <div>Loading students...</div>
-                        </div>
+                        <div class="loading">Loading students...</div>
                     </div>
+                    <div class="help-text">P = present, A = absent, L = late, E = excused. Add a note under a student once marked.</div>
                 </div>
             </div>
 
@@ -658,23 +111,16 @@
                 </div>
                 <div class="section-content">
                     <div class="button-group">
-                        <button class="button success" onclick="saveAttendance()" id="saveBtn" disabled>
-                            Save Attendance
-                        </button>
-                        <button class="button secondary" onclick="clearAllAttendance()">
-                            Clear All
-                        </button>
+                        <button class="button success" onclick="saveAttendance()" id="saveBtn" disabled>Save Attendance</button>
+                        <button class="button secondary" onclick="clearAllAttendance()">Clear All</button>
                     </div>
-                    <div class="help-text">
-                        💡 Don't forget to save your attendance after marking all students!
-                    </div>
+                    <div class="help-text">Don't forget to save after marking all students. Saving again replaces the statuses for that date.</div>
                 </div>
             </div>
         </div>
 
         <!-- Student Roster Tab -->
         <div class="tab-content" id="rosterTab">
-            <!-- Add New Student -->
             <div class="section">
                 <div class="section-header">
                     <span>➕ Add New Student</span>
@@ -684,26 +130,26 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="newFirstName">First Name *</label>
-                                <input type="text" id="newFirstName" placeholder="Enter first name">
+                                <input type="text" id="newFirstName" placeholder="First name">
                             </div>
                             <div class="form-group">
                                 <label for="newLastName">Last Name *</label>
-                                <input type="text" id="newLastName" placeholder="Enter last name">
+                                <input type="text" id="newLastName" placeholder="Last name">
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="newStudentId">Student ID</label>
-                                <input type="text" id="newStudentId" placeholder="Auto-generated">
+                                <input type="text" id="newStudentId" placeholder="Automatic">
                             </div>
                             <div class="form-group">
                                 <label for="newGrade">Grade</label>
-                                <input type="text" id="newGrade" placeholder="e.g., 10th, Grade 5">
+                                <input type="text" id="newGrade" placeholder="e.g. 10th">
                             </div>
                         </div>
                         <div class="form-group">
                             <label for="newParentEmail">Parent Email</label>
-                            <input type="email" id="newParentEmail" placeholder="parent@email.com">
+                            <input type="email" id="newParentEmail" placeholder="parent@example.com">
                         </div>
                         <div class="form-group">
                             <label for="newNotes">Notes</label>
@@ -717,86 +163,79 @@
                 </div>
             </div>
 
-            <!-- Current Roster -->
             <div class="section">
                 <div class="section-header">
                     <span>📋 Current Roster</span>
-                    <button class="button secondary" onclick="loadStudentRoster()">Refresh</button>
+                    <button class="button secondary small" onclick="loadStudentRoster(false)">Refresh</button>
                 </div>
                 <div class="section-content">
                     <div class="student-list" id="rosterList">
-                        <div class="loading">
-                            <div class="spinner"></div>
-                            <div>Loading roster...</div>
-                        </div>
+                        <div class="loading">Loading roster...</div>
                     </div>
+                    <div class="help-text">Edit or remove students in the "Student Roster" sheet. Untick "Active" to hide a student who has left; their attendance history is kept.</div>
                 </div>
             </div>
         </div>
 
         <!-- Summary Tab -->
         <div class="tab-content" id="summaryTab">
-            <!-- Class Overview -->
             <div class="section">
                 <div class="section-header">
                     <span>📈 Class Overview</span>
-                    <button class="button secondary" onclick="refreshSummary()">Refresh</button>
+                    <button class="button secondary small" onclick="refreshSummary()">Refresh</button>
                 </div>
                 <div class="section-content">
-                    <div class="summary-grid">
+                    <div class="help-text" id="summaryWindow" style="margin: 0 0 8px 0;"></div>
+                    <div class="summary-grid two">
                         <div class="summary-item">
-                            <div class="summary-number" id="totalStudents">0</div>
-                            <div class="summary-label">Total Students</div>
+                            <div class="summary-number" id="totalStudents">-</div>
+                            <div class="summary-label">Students</div>
                         </div>
                         <div class="summary-item">
-                            <div class="summary-number present" id="avgAttendance">0%</div>
-                            <div class="summary-label">Avg Attendance</div>
+                            <div class="summary-number present" id="avgAttendance">-</div>
+                            <div class="summary-label">Attendance</div>
                         </div>
                         <div class="summary-item">
-                            <div class="summary-number" id="daysTracked">0</div>
+                            <div class="summary-number" id="daysTracked">-</div>
                             <div class="summary-label">Days Tracked</div>
                         </div>
                         <div class="summary-item">
-                            <div class="summary-number warning" id="atRiskStudents">0</div>
-                            <div class="summary-label">At Risk Students</div>
+                            <div class="summary-number warning" id="atRiskStudents">-</div>
+                            <div class="summary-label">At Risk</div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Recent Activity -->
+            <div class="section">
+                <div class="section-header">
+                    <span>⚠️ Students at Risk</span>
+                </div>
+                <div class="section-content" id="atRiskList">
+                    <div class="empty-state">Open this tab or click Refresh to analyse attendance.</div>
+                </div>
+            </div>
+
             <div class="section">
                 <div class="section-header">
                     <span>🕒 Recent Activity</span>
                 </div>
-                <div class="section-content">
-                    <div id="recentActivity">
-                        <div class="empty-state">
-                            <div class="icon">📅</div>
-                            <div>No recent activity</div>
-                            <div style="font-size: 12px; margin-top: 8px;">Start taking attendance to see activity here</div>
-                        </div>
-                    </div>
+                <div class="section-content" id="recentActivity">
+                    <div class="empty-state">No attendance saved yet</div>
                 </div>
             </div>
 
-            <!-- Quick Actions -->
             <div class="section">
                 <div class="section-header">
                     <span>⚡ Quick Actions</span>
                 </div>
                 <div class="section-content">
                     <div class="button-group">
-                        <button class="button success" onclick="generateWeeklyReport()">
-                            Weekly Report
-                        </button>
-                        <button class="button secondary" onclick="findAttendancePatterns()">
-                            Find Patterns
-                        </button>
-                        <button class="button secondary" onclick="exportData()">
-                            Export Data
-                        </button>
+                        <button class="button success" onclick="generateWeeklyReport()">Weekly Report</button>
+                        <button class="button secondary" onclick="findAttendancePatterns()">Find Patterns</button>
+                        <button class="button secondary" onclick="exportData()">Export Data</button>
                     </div>
+                    <div class="help-text">Find Patterns writes the "Attendance Patterns" sheet. Export Data opens the report dialog, which writes the "Attendance Report" sheet.</div>
                 </div>
             </div>
         </div>
@@ -809,31 +248,21 @@
             <div class="section-content">
                 <div class="help-text">
                     <strong>Getting Started:</strong><br>
-                    1. Add your students to the roster using the Student Roster tab<br>
-                    2. Select today's date and mark attendance for each student<br>
-                    3. Use bulk actions to quickly mark all students present<br>
-                    4. Save your attendance - it will be logged automatically<br><br>
-                    
+                    1. The roster starts with five students marked "(Example)": replace them with your class in the "Student Roster" sheet or add students on the Roster tab<br>
+                    2. Choose the date and mark each student<br>
+                    3. Use "All Present", then mark the exceptions<br>
+                    4. Save. Every save is logged with a timestamp in the hidden "_AttendFlow_Log" sheet, and the day is copied to a sheet named Attendance_yyyy_mm_dd<br><br>
+
                     <strong>Attendance Codes:</strong><br>
-                    • <strong>Present:</strong> Student is in class and on time<br>
-                    • <strong>Absent:</strong> Student is not in class (unexcused)<br>
-                    • <strong>Late:</strong> Student arrived after class started<br>
-                    • <strong>Excused:</strong> Student has an approved absence<br><br>
-                    
-                    <strong>Pro Tips:</strong><br>
-                    • Use "All Present" then mark exceptions for faster entry<br>
-                    • Add notes for specific circumstances<br>
-                    • Review attendance patterns to identify at-risk students<br>
-                    • Generate regular reports for record keeping
+                    • <strong>Present:</strong> in class and on time<br>
+                    • <strong>Absent:</strong> not in class (unexcused)<br>
+                    • <strong>Late:</strong> arrived after class started (counts as attended)<br>
+                    • <strong>Excused:</strong> approved absence<br><br>
+
+                    <strong>Reports:</strong> Attendance rate = (present + late) / school days with a record. Thresholds for at-risk students are in Settings.
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Loading Overlay -->
-    <div class="loading" id="loadingOverlay">
-        <div class="spinner"></div>
-        <div id="loadingText">Loading...</div>
     </div>
 
     <script>
@@ -841,269 +270,188 @@
         let students = [];
         let currentAttendance = {};
         let selectedDate = '';
+        let todayKey = '';
         let attendanceChanged = false;
 
         // Initialize the sidebar
         document.addEventListener('DOMContentLoaded', function() {
-            initializeSidebar();
+            const list = document.getElementById('studentList');
+            list.addEventListener('click', onStudentListClick);
+            list.addEventListener('input', onStudentListInput);
+            document.getElementById('attendanceDate').addEventListener('change', onDateChange);
+            switchTab(document.body.getAttribute('data-initial-tab') || 'attendance');
+            loadStudentRoster(true);
         });
 
-        function initializeSidebar() {
-            setTodaysDate();
-            loadStudentRoster();
-            setupEventListeners();
-        }
-
-        function setupEventListeners() {
-            // Date change handler
-            document.getElementById('attendanceDate').addEventListener('change', function() {
-                selectedDate = this.value;
-                loadAttendanceForDate();
-            });
-        }
-
         function switchTab(tabName) {
-            // Update tab buttons
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
+            document.querySelectorAll('.tab').forEach(function(tab) {
+                tab.classList.toggle('active', tab.getAttribute('data-tab') === tabName);
             });
-            event.target.classList.add('active');
-
-            // Update tab content
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
+            document.querySelectorAll('.tab-content').forEach(function(content) {
+                content.classList.toggle('active', content.id === tabName + 'Tab');
             });
-            document.getElementById(tabName + 'Tab').classList.add('active');
+            if (tabName === 'summary') refreshSummary();
+        }
 
-            // Refresh data when switching to certain tabs
-            if (tabName === 'roster') {
-                loadStudentRoster();
-            } else if (tabName === 'summary') {
-                refreshSummary();
-            }
+        function confirmDiscard() {
+            return !attendanceChanged || confirm('You have unsaved attendance changes. Discard them?');
         }
 
         function setTodaysDate() {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('attendanceDate').value = today;
-            selectedDate = today;
-            
-            // Add highlight for today
-            const dateInput = document.getElementById('attendanceDate');
-            dateInput.parentElement.classList.add('today-highlight');
+            if (!todayKey || !confirmDiscard()) return;
+            document.getElementById('attendanceDate').value = todayKey;
+            selectedDate = todayKey;
+            attendanceChanged = false;
+            loadAttendanceForDate();
         }
 
-        function loadStudentRoster() {
-            const studentList = document.getElementById('studentList');
-            const rosterList = document.getElementById('rosterList');
-            
-            studentList.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading students...</div></div>';
-            rosterList.innerHTML = '<div class="loading"><div class="spinner"></div><div>Loading roster...</div></div>';
-            
+        function onDateChange() {
+            const input = document.getElementById('attendanceDate');
+            if (!confirmDiscard()) {
+                input.value = selectedDate;
+                return;
+            }
+            attendanceChanged = false;
+            selectedDate = input.value;
+            loadAttendanceForDate();
+        }
+
+        function loadStudentRoster(loadAttendance) {
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        students = result.students;
-                        displayStudentList(result.students);
-                        displayRosterList(result.students);
-                        document.getElementById('studentCount').textContent = `${result.students.length} students`;
-                        
-                        if (result.students.length === 0) {
-                            showAlert('No students in roster. Add students using the Student Roster tab.', 'info');
-                        }
-                    } else {
-                        showAlert('Error loading students: ' + result.error, 'error');
-                        displayEmptyStudentList();
-                        displayEmptyRosterList();
+                    students = result.students;
+                    todayKey = result.today;
+                    if (!selectedDate) {
+                        selectedDate = result.today;
+                        document.getElementById('attendanceDate').value = result.today;
                     }
+                    if (!document.getElementById('newGrade').value) document.getElementById('newGrade').value = result.defaultGrade || '';
+                    document.getElementById('studentCount').textContent = students.length + (students.length === 1 ? ' student' : ' students');
+                    displayRosterList(students);
+                    if (result.warnings.length) showAlert(result.warnings.join(' '), 'warning');
+                    if (loadAttendance) loadAttendanceForDate();
+                    else displayStudentList();
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Error loading student roster:', error);
-                    showAlert('Error loading student roster', 'error');
-                    displayEmptyStudentList();
-                    displayEmptyRosterList();
+                    showAlert('Could not load the roster: ' + errorText(error), 'error');
+                    document.getElementById('studentList').innerHTML = '<div class="empty-state">The roster could not be loaded.</div>';
+                    document.getElementById('rosterList').innerHTML = '<div class="empty-state">The roster could not be loaded.</div>';
                 })
                 .getStudentRoster();
         }
 
-        function displayStudentList(studentList) {
-            const container = document.getElementById('studentList');
-            
-            if (!studentList || studentList.length === 0) {
-                displayEmptyStudentList();
-                return;
-            }
-
-            let html = '';
-            studentList.forEach(student => {
-                const initials = `${student.firstName.charAt(0)}${student.lastName.charAt(0)}`;
-                const currentStatus = currentAttendance[student.id] ? currentAttendance[student.id].status : '';
-                
-                html += `
-                    <div class="student-item">
-                        <div class="student-info">
-                            <div class="student-avatar">${initials}</div>
-                            <div class="student-details">
-                                <div class="student-name">${escapeHtml(student.fullName)}</div>
-                                <div class="student-meta">ID: ${escapeHtml(student.studentId)} | Grade: ${escapeHtml(student.grade)}</div>
-                            </div>
-                        </div>
-                        <div class="attendance-controls">
-                            <div class="status-button present ${currentStatus === 'Present' ? 'active' : ''}" 
-                                 onclick="markStudentAttendance(${student.id}, 'Present')">P</div>
-                            <div class="status-button absent ${currentStatus === 'Absent' ? 'active' : ''}" 
-                                 onclick="markStudentAttendance(${student.id}, 'Absent')">A</div>
-                            <div class="status-button late ${currentStatus === 'Late' ? 'active' : ''}" 
-                                 onclick="markStudentAttendance(${student.id}, 'Late')">L</div>
-                            <div class="status-button excused ${currentStatus === 'Excused' ? 'active' : ''}" 
-                                 onclick="markStudentAttendance(${student.id}, 'Excused')">E</div>
-                        </div>
-                    </div>
-                    ${currentAttendance[student.id] && currentAttendance[student.id].notes ? `
-                        <div style="margin-left: 44px; margin-bottom: 8px;">
-                            <textarea class="notes-input" placeholder="Add notes..." 
-                                      onchange="updateStudentNotes(${student.id}, this.value)">${escapeHtml(currentAttendance[student.id].notes || '')}</textarea>
-                        </div>
-                    ` : ''}
-                `;
-            });
-
-            container.innerHTML = html;
-            updateAttendanceSummary();
+        function initials(student) {
+            return escapeHtml(String(student.firstName || '').charAt(0) + String(student.lastName || '').charAt(0));
         }
 
-        function displayEmptyStudentList() {
-            document.getElementById('studentList').innerHTML = `
-                <div class="empty-state">
-                    <div class="icon">👥</div>
-                    <div>No students in roster</div>
-                    <div style="font-size: 12px; margin-top: 8px;">Add students using the Student Roster tab</div>
-                </div>
-            `;
+        function displayStudentList() {
+            const container = document.getElementById('studentList');
+            if (!students.length) {
+                container.innerHTML = '<div class="empty-state"><div>No students in roster</div><div style="font-size: 12px; margin-top: 8px;">Add students on the Roster tab</div></div>';
+                updateAttendanceSummary();
+                return;
+            }
+            container.innerHTML = students.map(function(student) {
+                const record = currentAttendance[student.studentId];
+                const status = record ? record.status : '';
+                const button = function(name, letter) {
+                    return '<button type="button" class="status-button ' + name.toLowerCase() + (status === name ? ' active' : '') +
+                        '" data-status="' + name + '" title="' + name + '" aria-pressed="' + (status === name) + '">' + letter + '</button>';
+                };
+                return '<div class="student-item" data-student-id="' + escapeHtml(student.studentId) + '">' +
+                    '<div class="student-info"><div class="student-avatar">' + initials(student) + '</div>' +
+                    '<div class="student-details"><div class="student-name">' + escapeHtml(student.fullName) + '</div>' +
+                    '<div class="student-meta">ID: ' + escapeHtml(student.studentId) + (student.grade ? ' | Grade: ' + escapeHtml(student.grade) : '') + '</div></div></div>' +
+                    '<div class="attendance-controls">' + button('Present', 'P') + button('Absent', 'A') + button('Late', 'L') + button('Excused', 'E') + '</div>' +
+                    '<input type="text" class="notes-input' + (status ? '' : ' hidden') + '" maxlength="500" placeholder="Note (optional)" aria-label="Note" value="' +
+                    escapeHtml(record ? record.notes : '') + '">' +
+                    '</div>';
+            }).join('');
+            updateAttendanceSummary();
         }
 
         function displayRosterList(studentList) {
             const container = document.getElementById('rosterList');
-            
-            if (!studentList || studentList.length === 0) {
-                displayEmptyRosterList();
+            if (!studentList.length) {
+                container.innerHTML = '<div class="empty-state"><div>No students in roster</div><div style="font-size: 12px; margin-top: 8px;">Add your first student using the form above</div></div>';
                 return;
             }
-
-            let html = '';
-            studentList.forEach(student => {
-                const initials = `${student.firstName.charAt(0)}${student.lastName.charAt(0)}`;
-                
-                html += `
-                    <div class="student-item">
-                        <div class="student-info">
-                            <div class="student-avatar">${initials}</div>
-                            <div class="student-details">
-                                <div class="student-name">${escapeHtml(student.fullName)}</div>
-                                <div class="student-meta">
-                                    ID: ${escapeHtml(student.studentId)} | 
-                                    Grade: ${escapeHtml(student.grade)} | 
-                                    Parent: ${escapeHtml(student.parentEmail || 'Not provided')}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
+            container.innerHTML = studentList.map(function(student) {
+                return '<div class="student-item"><div class="student-info"><div class="student-avatar">' + initials(student) + '</div>' +
+                    '<div class="student-details"><div class="student-name">' + escapeHtml(student.fullName) + '</div>' +
+                    '<div class="student-meta">ID: ' + escapeHtml(student.studentId) + ' | Grade: ' + escapeHtml(student.grade || '-') +
+                    ' | Parent: ' + escapeHtml(student.parentEmail || 'Not provided') + '</div></div></div></div>';
+            }).join('');
         }
 
-        function displayEmptyRosterList() {
-            document.getElementById('rosterList').innerHTML = `
-                <div class="empty-state">
-                    <div class="icon">📋</div>
-                    <div>No students in roster</div>
-                    <div style="font-size: 12px; margin-top: 8px;">Add your first student using the form above</div>
-                </div>
-            `;
+        function onStudentListClick(event) {
+            const button = event.target.closest('[data-status]');
+            if (!button) return;
+            const item = button.closest('.student-item');
+            markStudentAttendance(item.getAttribute('data-student-id'), button.getAttribute('data-status'));
+        }
+
+        function onStudentListInput(event) {
+            if (!event.target.classList.contains('notes-input')) return;
+            const studentId = event.target.closest('.student-item').getAttribute('data-student-id');
+            if (!currentAttendance[studentId]) return;
+            currentAttendance[studentId].notes = event.target.value;
+            setChanged();
         }
 
         function markStudentAttendance(studentId, status) {
+            const student = students.filter(function(s) { return s.studentId === studentId; })[0];
+            if (!student) return;
             if (!currentAttendance[studentId]) {
-                const student = students.find(s => s.id === studentId);
-                currentAttendance[studentId] = {
-                    studentId: student.studentId,
-                    fullName: student.fullName,
-                    status: '',
-                    notes: ''
-                };
+                currentAttendance[studentId] = { studentId: student.studentId, fullName: student.fullName, status: '', notes: '' };
             }
-            
             currentAttendance[studentId].status = status;
-            attendanceChanged = true;
-            
-            // Update UI
-            displayStudentList(students);
+            const item = document.querySelector('.student-item[data-student-id="' + cssEscape(studentId) + '"]');
+            if (item) {
+                item.querySelectorAll('.status-button').forEach(function(button) {
+                    const active = button.getAttribute('data-status') === status;
+                    button.classList.toggle('active', active);
+                    button.setAttribute('aria-pressed', String(active));
+                });
+                item.querySelector('.notes-input').classList.remove('hidden');
+            }
             updateAttendanceSummary();
-            
-            // Enable save button
-            document.getElementById('saveBtn').disabled = false;
+            setChanged();
         }
 
-        function updateStudentNotes(studentId, notes) {
-            if (!currentAttendance[studentId]) {
-                return;
-            }
-            
-            currentAttendance[studentId].notes = notes;
+        function setChanged() {
             attendanceChanged = true;
-            
-            // Enable save button
             document.getElementById('saveBtn').disabled = false;
         }
 
         function markAllStudents(status) {
-            students.forEach(student => {
-                markStudentAttendance(student.id, status);
+            if (!students.length) {
+                showAlert('There are no students to mark yet. Add students on the Roster tab.', 'info');
+                return;
+            }
+            students.forEach(function(student) {
+                markStudentAttendance(student.studentId, status);
             });
-            
-            showAlert(`All students marked as ${status}`, 'success');
+            showAlert('All students marked ' + status + '. Remember to save.', 'success');
         }
 
         function markAllPresent() {
+            switchTab('attendance');
             markAllStudents('Present');
         }
 
         function updateAttendanceSummary() {
-            const summary = {
-                present: 0,
-                absent: 0,
-                late: 0,
-                excused: 0
-            };
-            
-            Object.values(currentAttendance).forEach(attendance => {
-                switch (attendance.status) {
-                    case 'Present':
-                        summary.present++;
-                        break;
-                    case 'Absent':
-                        summary.absent++;
-                        break;
-                    case 'Late':
-                        summary.late++;
-                        break;
-                    case 'Excused':
-                        summary.excused++;
-                        break;
-                }
+            const summary = { Present: 0, Absent: 0, Late: 0, Excused: 0 };
+            Object.keys(currentAttendance).forEach(function(id) {
+                const status = currentAttendance[id].status;
+                if (summary[status] !== undefined) summary[status]++;
             });
-            
-            document.getElementById('presentCount').textContent = summary.present;
-            document.getElementById('absentCount').textContent = summary.absent;
-            document.getElementById('lateCount').textContent = summary.late;
-            document.getElementById('excusedCount').textContent = summary.excused;
-            
-            // Show summary if there's any attendance marked
-            const totalMarked = summary.present + summary.absent + summary.late + summary.excused;
-            const summaryElement = document.getElementById('attendanceSummary');
-            summaryElement.style.display = totalMarked > 0 ? 'block' : 'none';
+            document.getElementById('presentCount').textContent = summary.Present;
+            document.getElementById('absentCount').textContent = summary.Absent;
+            document.getElementById('lateCount').textContent = summary.Late;
+            document.getElementById('excusedCount').textContent = summary.Excused;
+            const total = summary.Present + summary.Absent + summary.Late + summary.Excused;
+            document.getElementById('attendanceSummary').classList.toggle('hidden', total === 0);
         }
 
         function saveAttendance() {
@@ -1111,238 +459,209 @@
                 showAlert('Please select a date first', 'error');
                 return;
             }
-            
-            if (Object.keys(currentAttendance).length === 0) {
+            const entries = Object.keys(currentAttendance).map(function(id) { return currentAttendance[id]; })
+                .filter(function(entry) { return entry.status; });
+            if (!entries.length) {
                 showAlert('Please mark attendance for at least one student', 'error');
                 return;
             }
-            
-            const attendanceData = {
-                date: selectedDate,
-                studentAttendance: Object.values(currentAttendance)
-            };
-            
-            showAlert('Saving attendance...', 'info');
-            document.getElementById('saveBtn').disabled = true;
-            
+            const saveButton = document.getElementById('saveBtn');
+            saveButton.disabled = true;
+            saveButton.textContent = 'Saving...';
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showAlert(`Attendance saved! ${result.entriesLogged} students logged for ${result.date}`, 'success');
-                        attendanceChanged = false;
-                    } else {
-                        showAlert('Error saving attendance: ' + result.error, 'error');
-                        document.getElementById('saveBtn').disabled = false;
-                    }
+                    saveButton.textContent = 'Save Attendance';
+                    attendanceChanged = false;
+                    showAlert(result.message, 'success');
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Error saving attendance:', error);
-                    showAlert('Error saving attendance', 'error');
-                    document.getElementById('saveBtn').disabled = false;
+                    saveButton.textContent = 'Save Attendance';
+                    saveButton.disabled = false;
+                    showAlert('Attendance was not saved: ' + errorText(error), 'error');
                 })
-                .markAttendance(attendanceData);
+                .markAttendance({ date: selectedDate, studentAttendance: entries });
         }
 
         function loadAttendanceForDate() {
-            if (!selectedDate) {
-                return;
-            }
-            
+            if (!selectedDate) return;
+            const requested = selectedDate;
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        // Load existing attendance data
-                        currentAttendance = {};
-                        
-                        result.attendance.forEach(record => {
-                            const student = students.find(s => s.studentId === record.studentId);
-                            if (student) {
-                                currentAttendance[student.id] = {
-                                    studentId: record.studentId,
-                                    fullName: record.studentName,
-                                    status: record.status,
-                                    notes: record.notes
-                                };
-                            }
-                        });
-                        
-                        displayStudentList(students);
-                        updateAttendanceSummary();
-                        
-                        if (result.attendance.length > 0) {
-                            showAlert(`Loaded attendance for ${selectedDate}`, 'info');
+                    if (requested !== selectedDate) return;
+                    currentAttendance = {};
+                    result.attendance.forEach(function(record) {
+                        const student = students.filter(function(s) { return s.studentId.toLowerCase() === String(record.studentId).toLowerCase(); })[0];
+                        if (student) {
+                            currentAttendance[student.studentId] = { studentId: student.studentId, fullName: student.fullName, status: record.status, notes: record.notes || '' };
                         }
-                    }
+                    });
+                    attendanceChanged = false;
+                    document.getElementById('saveBtn').disabled = true;
+                    displayStudentList();
+                    document.getElementById('dateHelp').textContent = result.attendance.length
+                        ? 'Saved attendance for ' + result.dateText + ' is loaded. Change it and save again to update it.'
+                        : 'Nothing saved yet for ' + result.dateText + '.';
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Error loading attendance:', error);
+                    showAlert('Could not load attendance: ' + errorText(error), 'error');
                 })
                 .getAttendanceForDate(selectedDate);
         }
 
         function clearAllAttendance() {
-            if (confirm('Clear all attendance for this date? This cannot be undone.')) {
+            if (confirm('Clear all marks on screen? Attendance that was already saved is not deleted.')) {
                 currentAttendance = {};
-                displayStudentList(students);
-                updateAttendanceSummary();
+                displayStudentList();
+                attendanceChanged = false;
                 document.getElementById('saveBtn').disabled = true;
-                showAlert('Attendance cleared', 'info');
+                showAlert('Marks cleared', 'info');
             }
         }
 
         function addNewStudent() {
-            const firstName = document.getElementById('newFirstName').value.trim();
-            const lastName = document.getElementById('newLastName').value.trim();
-            const studentId = document.getElementById('newStudentId').value.trim();
-            const grade = document.getElementById('newGrade').value.trim();
-            const parentEmail = document.getElementById('newParentEmail').value.trim();
-            const notes = document.getElementById('newNotes').value.trim();
-            
-            if (!firstName || !lastName) {
+            const studentData = {
+                firstName: document.getElementById('newFirstName').value.trim(),
+                lastName: document.getElementById('newLastName').value.trim(),
+                studentId: document.getElementById('newStudentId').value.trim(),
+                grade: document.getElementById('newGrade').value.trim(),
+                parentEmail: document.getElementById('newParentEmail').value.trim(),
+                notes: document.getElementById('newNotes').value.trim()
+            };
+            if (!studentData.firstName || !studentData.lastName) {
                 showAlert('First name and last name are required', 'error');
                 return;
             }
-            
-            const studentData = {
-                firstName,
-                lastName,
-                studentId,
-                grade,
-                parentEmail,
-                notes
-            };
-            
-            showAlert('Adding student...', 'info');
-            
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        showAlert(`Student ${result.fullName} added successfully!`, 'success');
-                        clearStudentForm();
-                        loadStudentRoster();
-                    } else {
-                        showAlert('Error adding student: ' + result.error, 'error');
-                    }
+                    showAlert('Student ' + result.fullName + ' added with ID ' + result.studentId + '.', 'success');
+                    clearStudentForm();
+                    loadStudentRoster(false);
                 })
                 .withFailureHandler(function(error) {
-                    console.error('Error adding student:', error);
-                    showAlert('Error adding student', 'error');
+                    showAlert('The student was not added: ' + errorText(error), 'error');
                 })
                 .addStudent(studentData);
         }
 
         function clearStudentForm() {
-            document.getElementById('newFirstName').value = '';
-            document.getElementById('newLastName').value = '';
-            document.getElementById('newStudentId').value = '';
-            document.getElementById('newGrade').value = '';
-            document.getElementById('newParentEmail').value = '';
-            document.getElementById('newNotes').value = '';
+            ['newFirstName', 'newLastName', 'newStudentId', 'newParentEmail', 'newNotes'].forEach(function(id) {
+                document.getElementById(id).value = '';
+            });
         }
 
         function refreshSummary() {
-            // Update summary statistics
-            document.getElementById('totalStudents').textContent = students.length;
+            document.getElementById('atRiskList').innerHTML = '<div class="loading">Analysing attendance...</div>';
+            google.script.run
+                .withSuccessHandler(function(summary) {
+                    document.getElementById('summaryWindow').textContent = summary.windowText;
+                    document.getElementById('totalStudents').textContent = summary.totalStudents;
+                    document.getElementById('avgAttendance').textContent = summary.attendanceRate === null ? 'n/a' : summary.attendanceRate + '%';
+                    document.getElementById('daysTracked').textContent = summary.daysTracked;
+                    document.getElementById('atRiskStudents').textContent = summary.atRiskCount;
+                    displayAtRisk(summary.atRisk, summary.atRiskCount);
+                    const recent = document.getElementById('recentActivity');
+                    recent.innerHTML = summary.recentActivity.length ? summary.recentActivity.map(function(day) {
+                        return '<div class="list-row"><strong>' + escapeHtml(day.dateText) + '</strong><br>' +
+                            day.present + ' present, ' + day.late + ' late, ' + day.absent + ' absent, ' + day.excused + ' excused</div>';
+                    }).join('') : '<div class="empty-state">No attendance saved yet</div>';
+                })
+                .withFailureHandler(function(error) {
+                    document.getElementById('atRiskList').innerHTML = '';
+                    showAlert('Could not load the summary: ' + errorText(error), 'error');
+                })
+                .getAttendanceSummary();
+        }
 
-            // Not computed until "Find Attendance Patterns" runs — show a dash
-            // rather than an invented figure.
-            document.getElementById('avgAttendance').textContent = '—';
-            document.getElementById('daysTracked').textContent = '—';
-            document.getElementById('atRiskStudents').textContent = '—';
+        function displayAtRisk(patterns, total) {
+            const container = document.getElementById('atRiskList');
+            if (!patterns.length) {
+                container.innerHTML = '<div class="empty-state">No students cross the thresholds in Settings.</div>';
+                return;
+            }
+            container.innerHTML = patterns.map(function(pattern) {
+                return '<div class="list-row"><span class="risk ' + escapeHtml(pattern.riskLevel) + '">' + escapeHtml(pattern.riskLevel) + '</span>' +
+                    '<strong>' + escapeHtml(pattern.studentName) + '</strong><br><small>' + escapeHtml(pattern.flags.join('; ')) + '</small></div>';
+            }).join('') + (total > patterns.length ? '<div class="help-text">and ' + (total - patterns.length) + ' more: use Find Patterns.</div>' : '');
         }
 
         function generateWeeklyReport() {
-            showAlert('Generating weekly report...', 'info');
-            // This would call the backend to generate a report
-            setTimeout(() => {
-                showAlert('Weekly report generated! Check the Reports menu for details.', 'success');
-            }, 2000);
+            google.script.run
+                .withFailureHandler(function(error) { showAlert(errorText(error), 'error'); })
+                .openReportsDialog('last7');
         }
 
         function findAttendancePatterns() {
-            showAlert('Analyzing attendance patterns... This may take a moment.', 'info');
-
+            showAlert('Analysing attendance patterns...', 'info');
             google.script.run
                 .withSuccessHandler(function(result) {
-                    if (!result || !result.success) {
-                        showAlert('Could not analyze patterns: ' + ((result && result.error) || 'unknown error'), 'error');
-                        return;
-                    }
-
                     if (result.totalStudentsAnalyzed === 0) {
-                        showAlert('No attendance was recorded in the last 30 days, so there is nothing to analyze.', 'info');
+                        showAlert('No attendance was recorded in the analysis window, so there is nothing to analyze.', 'info');
                         return;
                     }
-
+                    displayAtRisk(result.patterns, result.studentsAtRisk);
                     document.getElementById('atRiskStudents').textContent = result.studentsAtRisk;
-                    document.getElementById('avgAttendance').textContent = result.averageAttendanceRate + '%';
+                    if (result.attendanceRate !== null && result.attendanceRate !== undefined) {
+                        document.getElementById('avgAttendance').textContent = result.attendanceRate + '%';
+                    }
                     document.getElementById('daysTracked').textContent = result.daysTracked;
-
-                    showAlert(`${result.studentsAtRisk} of ${result.totalStudentsAnalyzed} student(s) flagged. Results written to the "${result.sheetName}" sheet.`, 'success');
+                    showAlert(result.studentsAtRisk + ' of ' + result.totalStudentsAnalyzed + ' students flagged (' + result.windowText + '). Details are on the "' + result.sheetName + '" sheet.', 'success');
                 })
-                .withFailureHandler(function(error) {
-                    console.error('Error analyzing attendance patterns:', error);
-                    showAlert('Error analyzing attendance patterns', 'error');
-                })
-                .analyzeAttendancePatterns();
+                .withFailureHandler(function(error) { showAlert('Pattern analysis failed: ' + errorText(error), 'error'); })
+                .findAttendancePatterns();
         }
 
         function exportData() {
-            showAlert('Export functionality would create CSV/Excel files with attendance data', 'info');
+            google.script.run
+                .withFailureHandler(function(error) { showAlert(errorText(error), 'error'); })
+                .exportAttendanceReports();
         }
 
         function openReports() {
-            google.script.run.openReportsDialog();
+            google.script.run
+                .withFailureHandler(function(error) { showAlert(errorText(error), 'error'); })
+                .openReportsDialog('last30');
         }
 
         function openSettings() {
-            google.script.run.openSettings();
+            google.script.run
+                .withFailureHandler(function(error) { showAlert(errorText(error), 'error'); })
+                .openSettings();
         }
 
+        // Errors stay until the next message; other messages disappear after a few seconds.
         function showAlert(message, type) {
-            // Remove existing alerts
-            document.querySelectorAll('.alert').forEach(el => el.remove());
-            
-            const alert = document.createElement('div');
-            alert.className = `alert ${type}`;
-            alert.innerHTML = `
-                <span>${getAlertIcon(type)}</span>
-                <span>${escapeHtml(message)}</span>
-            `;
-            
-            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
-            
-            // Auto-remove after 5 seconds
-            setTimeout(() => {
-                if (alert.parentNode) {
-                    alert.remove();
-                }
-            }, 5000);
+            const container = document.getElementById('alerts');
+            container.innerHTML = '<div class="alert ' + type + '" role="status"><span>' + getAlertIcon(type) + '</span><span>' + escapeHtml(message) + '</span></div>';
+            const shown = container.firstChild;
+            container.scrollIntoView({ block: 'nearest' });
+            if (type === 'success' || type === 'info') {
+                setTimeout(function() {
+                    if (shown.parentNode) shown.remove();
+                }, 6000);
+            }
         }
 
         function getAlertIcon(type) {
-            const icons = {
-                success: '✅',
-                error: '❌',
-                info: 'ℹ️',
-                warning: '⚠️'
-            };
+            const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
             return icons[type] || 'ℹ️';
         }
 
-        function escapeHtml(text) {
-      return String(text == null ? '' : text).replace(/[&<>"']/g, function(c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      });
-    }
+        function errorText(error) {
+            return error && error.message ? error.message : String(error);
+        }
 
-        // Warn user about unsaved changes
-        window.addEventListener('beforeunload', function(e) {
-            if (attendanceChanged) {
-                e.preventDefault();
-                e.returnValue = 'You have unsaved attendance changes. Are you sure you want to leave?';
-            }
-        });
+        function escapeHtml(text) {
+            return String(text === null || text === undefined ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function cssEscape(value) {
+            return String(value).replace(/["\\]/g, '\\$&');
+        }
     </script>
 </body>
 </html>

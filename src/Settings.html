@@ -3,244 +3,133 @@
 <head>
     <base target="_top">
     <meta charset="utf-8">
-    <title>AttendFlow Settings</title>
+    <?!= include('Styles') ?>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
         body {
-            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #202124;
-            background-color: #fafafa;
+            padding: 14px;
         }
 
-        .header {
-            background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);
-            color: white;
-            padding: 16px;
-        }
-
-        .header h1 { font-size: 18px; font-weight: 500; }
-
-        .container { padding: 16px; }
-
-        .section {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .section-header {
-            background: #f8f9fa;
-            padding: 12px 16px;
-            border-bottom: 1px solid #e0e0e0;
-            font-weight: 500;
-        }
-
-        .section-content { padding: 16px; }
-
-        .form-group { margin-bottom: 16px; }
-        .form-group:last-child { margin-bottom: 0; }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-            color: #3c4043;
-        }
-
-        label.checkbox-label {
+        .checkbox-row {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            align-items: flex-start;
+            gap: 4px;
             font-weight: normal;
-            cursor: pointer;
         }
-
-        input[type="text"], input[type="number"] {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #dadce0;
-            border-radius: 4px;
-            font-size: 14px;
-            font-family: inherit;
-            background: white;
-        }
-
-        input:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .button {
-            background: #1a73e8;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            min-height: 36px;
-        }
-
-        .button:hover { background: #1557b0; }
-        .button:disabled { background: #f1f3f4; color: #5f6368; cursor: not-allowed; }
-
-        .button.secondary {
-            background: white;
-            color: #1a73e8;
-            border: 1px solid #dadce0;
-        }
-
-        .button.secondary:hover { background: #f8f9fa; }
-
-        .button-group { display: flex; gap: 8px; }
-
-        .alert {
-            padding: 12px 16px;
-            border-radius: 4px;
-            margin-bottom: 16px;
-        }
-
-        .alert.success { background: #e8f5e8; border: 1px solid #c3e6c3; color: #137333; }
-        .alert.error { background: #fce8e6; border: 1px solid #f9ab00; color: #d93025; }
-
-        .help-text { font-size: 12px; color: #5f6368; margin-top: 4px; }
-
-        .loading { text-align: center; padding: 20px; color: #5f6368; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>⚙️ AttendFlow Settings</h1>
-    </div>
+    <div id="alerts"></div>
+    <div id="loading" class="loading">Loading settings...</div>
 
-    <div class="container">
-        <div id="alertContainer"></div>
-        <div class="loading" id="loading">Loading settings...</div>
-
-        <div id="settingsForm" style="display: none;">
-            <div class="section">
-                <div class="section-header">Class Information</div>
-                <div class="section-content">
-                    <div class="form-group">
-                        <label for="schoolName">School Name</label>
-                        <input type="text" id="schoolName" placeholder="e.g. Lincoln High School">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="teacherName">Teacher Name</label>
-                            <input type="text" id="teacherName" placeholder="e.g. Ms. Adams">
-                        </div>
-                        <div class="form-group">
-                            <label for="defaultGrade">Default Grade</label>
-                            <input type="text" id="defaultGrade" placeholder="e.g. 10th">
-                        </div>
-                    </div>
+    <form id="settingsForm" class="hidden" onsubmit="return false;">
+        <div class="section">
+            <div class="section-header">Class details (shown on exported reports)</div>
+            <div class="section-content">
+                <div class="form-group">
+                    <label for="schoolName">School name</label>
+                    <input type="text" id="schoolName" maxlength="100">
                 </div>
-            </div>
-
-            <div class="section">
-                <div class="section-header">Attendance Alerts</div>
-                <div class="section-content">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="attendanceThreshold">Attendance Rate Threshold (%)</label>
-                            <input type="number" id="attendanceThreshold" min="50" max="100">
-                            <div class="help-text">Students below this rate are flagged in pattern analysis.</div>
-                        </div>
-                        <div class="form-group">
-                            <label for="consecutiveAbsenceLimit">Consecutive Absence Limit</label>
-                            <input type="number" id="consecutiveAbsenceLimit" min="1" max="10">
-                            <div class="help-text">Flag students at or above this streak of absences.</div>
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label for="teacherName">Teacher or class</label>
+                    <input type="text" id="teacherName" maxlength="100">
                 </div>
-            </div>
-
-            <div class="button-group">
-                <button class="button" id="saveBtn" onclick="saveSettings()">Save Settings</button>
-                <button class="button secondary" onclick="google.script.host.close()">Cancel</button>
+                <div class="form-group">
+                    <label for="defaultGrade">Default grade for new students</label>
+                    <input type="text" id="defaultGrade" maxlength="100">
+                </div>
             </div>
         </div>
-    </div>
+
+        <div class="section">
+            <div class="section-header">At-risk students (Find Patterns and Summary)</div>
+            <div class="section-content">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="attendanceThreshold">Flag below (% attendance)</label>
+                        <input type="number" id="attendanceThreshold" min="1" max="100" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="consecutiveAbsenceLimit">Absences in a row</label>
+                        <input type="number" id="consecutiveAbsenceLimit" min="1" max="60" step="1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tardinessThreshold">Flag above (% of days late)</label>
+                        <input type="number" id="tardinessThreshold" min="1" max="100" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="patternWindowDays">Days to analyse</label>
+                        <input type="number" id="patternWindowDays" min="7" max="366" step="1">
+                    </div>
+                </div>
+                <label class="checkbox-row"><input type="checkbox" id="excludeExcusedFromRate"> Leave excused absences out of the attendance rate (otherwise they count as absences)</label>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button type="button" class="button success" id="saveButton" onclick="saveSettings()">Save Settings</button>
+            <button type="button" class="button secondary" onclick="google.script.host.close()">Close</button>
+        </div>
+    </form>
 
     <script>
-        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+        const TEXT_FIELDS = ['schoolName', 'teacherName', 'defaultGrade'];
+        const NUMBER_FIELDS = ['attendanceThreshold', 'consecutiveAbsenceLimit', 'tardinessThreshold', 'patternWindowDays'];
 
-        document.addEventListener('DOMContentLoaded', loadSettings);
-
-        function showAlert(message, type) {
-            var container = document.getElementById('alertContainer');
-            container.innerHTML = '<div class="alert ' + type + '">' + escapeHtml(message) + '</div>';
-            setTimeout(function() { container.innerHTML = ''; }, 5000);
-        }
-
-        function loadSettings() {
+        document.addEventListener('DOMContentLoaded', function() {
             google.script.run
-                .withSuccessHandler(function(settings) {
-                    document.getElementById('loading').style.display = 'none';
-                    document.getElementById('settingsForm').style.display = 'block';
-
-                    document.getElementById('schoolName').value = settings.schoolName || '';
-                    document.getElementById('teacherName').value = settings.teacherName || '';
-                    document.getElementById('defaultGrade').value = settings.defaultGrade || '';
-                    document.getElementById('attendanceThreshold').value = settings.attendanceThreshold || 90;
-                    document.getElementById('consecutiveAbsenceLimit').value = settings.consecutiveAbsenceLimit || 3;
-                })
+                .withSuccessHandler(renderSettings)
                 .withFailureHandler(function(error) {
-                    document.getElementById('loading').style.display = 'none';
-                    showAlert('Error loading settings: ' + error.message, 'error');
+                    document.getElementById('loading').classList.add('hidden');
+                    showAlert(errorText(error), 'error');
                 })
                 .getUserSettings();
+        });
+
+        function renderSettings(settings) {
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('settingsForm').classList.remove('hidden');
+            TEXT_FIELDS.concat(NUMBER_FIELDS).forEach(function(field) {
+                document.getElementById(field).value = settings[field];
+            });
+            document.getElementById('excludeExcusedFromRate').checked = Boolean(settings.excludeExcusedFromRate);
         }
 
         function saveSettings() {
-            var threshold = parseInt(document.getElementById('attendanceThreshold').value, 10);
-            var absenceLimit = parseInt(document.getElementById('consecutiveAbsenceLimit').value, 10);
-
-            if (isNaN(threshold) || threshold < 50 || threshold > 100) {
-                showAlert('Attendance threshold must be between 50 and 100.', 'error');
-                return;
-            }
-            if (isNaN(absenceLimit) || absenceLimit < 1 || absenceLimit > 10) {
-                showAlert('Consecutive absence limit must be between 1 and 10.', 'error');
-                return;
-            }
-
-            var newSettings = {
-                schoolName: document.getElementById('schoolName').value.trim(),
-                teacherName: document.getElementById('teacherName').value.trim(),
-                defaultGrade: document.getElementById('defaultGrade').value.trim(),
-                attendanceThreshold: threshold,
-                consecutiveAbsenceLimit: absenceLimit
-            };
-
-            var btn = document.getElementById('saveBtn');
-            btn.disabled = true;
-
+            const settings = { excludeExcusedFromRate: document.getElementById('excludeExcusedFromRate').checked };
+            TEXT_FIELDS.forEach(function(field) {
+                settings[field] = document.getElementById(field).value.trim();
+            });
+            NUMBER_FIELDS.forEach(function(field) {
+                settings[field] = Number(document.getElementById(field).value);
+            });
+            const button = document.getElementById('saveButton');
+            button.disabled = true;
             google.script.run
                 .withSuccessHandler(function(result) {
-                    btn.disabled = false;
-                    if (result.success) {
-                        showAlert('Settings saved.', 'success');
-                    } else {
-                        showAlert('Error saving settings: ' + result.error, 'error');
-                    }
+                    button.disabled = false;
+                    renderSettings(result.settings);
+                    showAlert(result.message, 'success');
                 })
                 .withFailureHandler(function(error) {
-                    btn.disabled = false;
-                    showAlert('Error saving settings: ' + error.message, 'error');
+                    button.disabled = false;
+                    showAlert(errorText(error), 'error');
                 })
-                .updateUserSettings(newSettings);
+                .updateUserSettings(settings);
+        }
+
+        function showAlert(message, type) {
+            const alerts = document.getElementById('alerts');
+            alerts.innerHTML = '';
+            const alert = document.createElement('div');
+            alert.className = 'alert ' + type;
+            alert.textContent = message;
+            alerts.appendChild(alert);
+        }
+
+        function errorText(error) {
+            return error && error.message ? error.message : String(error);
         }
     </script>
 </body>

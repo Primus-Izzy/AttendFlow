@@ -3,327 +3,256 @@
 <head>
     <base target="_top">
     <meta charset="utf-8">
-    <title>Attendance Reports</title>
+    <?!= include('Styles') ?>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
         body {
-            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #202124;
-            background-color: #fafafa;
+            padding: 14px;
         }
 
-        .header {
-            background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);
-            color: white;
-            padding: 16px;
-        }
-
-        .header h1 { font-size: 18px; font-weight: 500; }
-
-        .container { padding: 16px; }
-
-        .section {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        .section-header {
-            background: #f8f9fa;
-            padding: 12px 16px;
-            border-bottom: 1px solid #e0e0e0;
-            font-weight: 500;
-        }
-
-        .section-content { padding: 16px; }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-            color: #3c4043;
-        }
-
-        input[type="date"] {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #dadce0;
-            border-radius: 4px;
-            font-size: 14px;
-            font-family: inherit;
-            background: white;
-        }
-
-        input:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
-
-        .date-inputs {
+        .controls {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 16px;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 10px;
+            align-items: end;
         }
 
-        .button {
-            background: #1a73e8;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            min-height: 36px;
+        .presets {
+            margin-bottom: 10px;
         }
 
-        .button:hover { background: #1557b0; }
-        .button:disabled { background: #f1f3f4; color: #5f6368; cursor: not-allowed; }
-
-        .button.secondary {
-            background: white;
-            color: #1a73e8;
-            border: 1px solid #dadce0;
-        }
-
-        .button.secondary:hover { background: #f8f9fa; }
-
-        .button-group { display: flex; gap: 8px; }
-
-        .alert {
-            padding: 12px 16px;
-            border-radius: 4px;
-            margin-bottom: 16px;
-        }
-
-        .alert.success { background: #e8f5e8; border: 1px solid #c3e6c3; color: #137333; }
-        .alert.error { background: #fce8e6; border: 1px solid #f9ab00; color: #d93025; }
-        .alert.info { background: #e8f0fe; border: 1px solid #aecbfa; color: #1a73e8; }
-
-        .stats-grid {
+        .cards {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 16px;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin: 12px 0;
         }
-
-        .stat-card {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 8px;
-            padding: 12px;
-            text-align: center;
-        }
-
-        .stat-number { font-size: 18px; font-weight: 500; color: #9c27b0; }
-        .stat-label { font-size: 11px; color: #5f6368; text-transform: uppercase; font-weight: 500; }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            background: white;
             font-size: 13px;
+            background: white;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 6px 8px;
+            border-bottom: 1px solid #e0e0e0;
         }
 
         th {
-            background: #f8f9fa;
-            text-align: left;
-            padding: 8px 12px;
-            border-bottom: 1px solid #e0e0e0;
-            font-weight: 500;
-            color: #3c4043;
+            background: #ede7f6;
+            position: sticky;
+            top: 0;
         }
 
-        td {
-            padding: 8px 12px;
-            border-bottom: 1px solid #f1f3f4;
+        td.number, th.number {
+            text-align: right;
         }
 
-        .rate-good { color: #137333; font-weight: 500; }
-        .rate-warn { color: #e8710a; font-weight: 500; }
-        .rate-bad { color: #d93025; font-weight: 500; }
-
-        .table-wrap { max-height: 260px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 4px; }
-
-        .empty-state {
-            text-align: center;
-            padding: 24px;
-            color: #5f6368;
-            font-size: 13px;
+        .table-wrap {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
         }
 
-        .help-text { font-size: 12px; color: #5f6368; margin-top: 8px; }
-
-        .hidden { display: none !important; }
+        .low {
+            color: #c62828;
+            font-weight: 600;
+        }
     </style>
 </head>
-<body>
-    <div class="header">
-        <h1>📊 Attendance Reports</h1>
+<body data-preset="<?= preset ?>">
+    <div id="alerts"></div>
+
+    <div class="button-group presets">
+        <button class="button secondary small" onclick="applyPreset('last7')">Last 7 days</button>
+        <button class="button secondary small" onclick="applyPreset('thisMonth')">This month</button>
+        <button class="button secondary small" onclick="applyPreset('last30')">Last 30 days</button>
+        <button class="button secondary small" onclick="applyPreset('all')">All records</button>
     </div>
 
-    <div class="container">
-        <div id="alertContainer"></div>
-
-        <div class="section">
-            <div class="section-header">Report Period</div>
-            <div class="section-content">
-                <div class="date-inputs">
-                    <div>
-                        <label for="startDate">Start Date</label>
-                        <input type="date" id="startDate">
-                    </div>
-                    <div>
-                        <label for="endDate">End Date</label>
-                        <input type="date" id="endDate">
-                    </div>
-                </div>
-                <div class="button-group">
-                    <button class="button" id="generateBtn" onclick="generateReport()">Generate Report</button>
-                    <button class="button secondary" onclick="google.script.host.close()">Close</button>
-                </div>
-                <div class="help-text">The report is built from your attendance log for the selected period.</div>
-            </div>
+    <div class="controls">
+        <div>
+            <label for="startDate">From</label>
+            <input type="date" id="startDate">
         </div>
-
-        <div id="results" class="hidden">
-            <div class="section">
-                <div class="section-header">Summary</div>
-                <div class="section-content">
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-number" id="sumStudents">0</div>
-                            <div class="stat-label">Students</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-number" id="sumPresent">0</div>
-                            <div class="stat-label">Present</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-number" id="sumAbsent">0</div>
-                            <div class="stat-label">Absent</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-number" id="sumLate">0</div>
-                            <div class="stat-label">Late</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-header">Per-Student Breakdown</div>
-                <div class="section-content">
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Student</th>
-                                    <th>ID</th>
-                                    <th>Present</th>
-                                    <th>Absent</th>
-                                    <th>Late</th>
-                                    <th>Excused</th>
-                                    <th>Rate</th>
-                                </tr>
-                            </thead>
-                            <tbody id="reportBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+        <div>
+            <label for="endDate">To</label>
+            <input type="date" id="endDate">
         </div>
+        <div>
+            <label for="studentSelect">Students</label>
+            <select id="studentSelect">
+                <option value="">All students</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="button-group" style="margin-top: 10px;">
+        <button class="button" id="generateButton" onclick="generateReport()">Generate Report</button>
+        <button class="button success" id="exportButton" onclick="exportReport()">Export to Sheet</button>
+        <button class="button secondary" onclick="google.script.host.close()">Close</button>
+    </div>
+
+    <div id="results" class="hidden">
+        <div class="help-text" id="rangeText"></div>
+        <div class="cards">
+            <div class="summary-item"><div class="summary-number" id="cardStudents">0</div><div class="summary-label">Students</div></div>
+            <div class="summary-item"><div class="summary-number" id="cardDays">0</div><div class="summary-label">School days</div></div>
+            <div class="summary-item"><div class="summary-number present" id="cardRate">-</div><div class="summary-label">Attendance</div></div>
+            <div class="summary-item"><div class="summary-number present" id="cardPresent">0</div><div class="summary-label">Present</div></div>
+            <div class="summary-item"><div class="summary-number late" id="cardLate">0</div><div class="summary-label">Late</div></div>
+            <div class="summary-item"><div class="summary-number absent" id="cardAbsent">0</div><div class="summary-label">Absent</div></div>
+            <div class="summary-item"><div class="summary-number excused" id="cardExcused">0</div><div class="summary-label">Excused</div></div>
+        </div>
+        <div class="table-wrap" id="reportTable"></div>
+        <div id="details" class="hidden" style="margin-top: 12px;">
+            <div class="section-header" style="border: 1px solid #e0e0e0; border-bottom: none; border-radius: 4px 4px 0 0;">Day by day</div>
+            <div class="table-wrap" id="detailTable"></div>
+        </div>
+        <div class="help-text" id="policyText"></div>
     </div>
 
     <script>
-        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+        let options = null;
 
         document.addEventListener('DOMContentLoaded', function() {
-            var end = new Date();
-            var start = new Date();
-            start.setDate(end.getDate() - 30);
-            document.getElementById('endDate').valueAsDate = end;
-            document.getElementById('startDate').valueAsDate = start;
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    options = result;
+                    const select = document.getElementById('studentSelect');
+                    result.students.forEach(function(student) {
+                        select.add(new Option(student.fullName + ' (' + student.studentId + ')' + (student.isActive ? '' : ' - inactive'), student.studentId));
+                    });
+                    applyPreset(document.body.getAttribute('data-preset') || 'last30');
+                })
+                .withFailureHandler(function(error) { showAlert(errorText(error), 'error'); })
+                .getReportOptions();
         });
 
-        function showAlert(message, type) {
-            var container = document.getElementById('alertContainer');
-            container.innerHTML = '<div class="alert ' + type + '">' + escapeHtml(message) + '</div>';
-            setTimeout(function() { container.innerHTML = ''; }, 5000);
+        function applyPreset(name) {
+            if (!options || !options.presets[name]) return;
+            document.getElementById('startDate').value = options.presets[name].start;
+            document.getElementById('endDate').value = options.presets[name].end;
+            generateReport();
+        }
+
+        function selection() {
+            const studentId = document.getElementById('studentSelect').value;
+            return {
+                start: document.getElementById('startDate').value,
+                end: document.getElementById('endDate').value,
+                studentIds: studentId ? [studentId] : []
+            };
+        }
+
+        function setBusy(busy) {
+            document.getElementById('generateButton').disabled = busy;
+            document.getElementById('exportButton').disabled = busy;
         }
 
         function generateReport() {
-            var startDate = document.getElementById('startDate').value;
-            var endDate = document.getElementById('endDate').value;
-
-            if (!startDate || !endDate) {
-                showAlert('Please choose both a start and an end date.', 'error');
+            const chosen = selection();
+            if (!chosen.start || !chosen.end) {
+                showAlert('Choose a start and end date.', 'error');
                 return;
             }
-            if (startDate > endDate) {
-                showAlert('Start date must be before end date.', 'error');
-                return;
-            }
-
-            var btn = document.getElementById('generateBtn');
-            btn.disabled = true;
-            showAlert('Generating report...', 'info');
-
+            setBusy(true);
             google.script.run
                 .withSuccessHandler(function(result) {
-                    btn.disabled = false;
-                    if (!result.success) {
-                        showAlert('Error generating report: ' + result.error, 'error');
-                        return;
-                    }
-                    displayReport(result);
+                    setBusy(false);
+                    document.getElementById('alerts').innerHTML = '';
+                    renderReport(result);
                 })
                 .withFailureHandler(function(error) {
-                    btn.disabled = false;
-                    showAlert('Error generating report: ' + error.message, 'error');
+                    setBusy(false);
+                    showAlert(errorText(error), 'error');
                 })
-                .generateAttendanceReport(startDate, endDate);
+                .generateAttendanceReport(chosen.start, chosen.end, chosen.studentIds);
         }
 
-        function displayReport(result) {
-            document.getElementById('results').classList.remove('hidden');
-
-            var s = result.summary || {};
-            document.getElementById('sumStudents').textContent = s.totalStudents || 0;
-            document.getElementById('sumPresent').textContent = s.totalPresent || 0;
-            document.getElementById('sumAbsent').textContent = s.totalAbsent || 0;
-            document.getElementById('sumLate').textContent = s.totalLate || 0;
-
-            var body = document.getElementById('reportBody');
-            var report = result.report || [];
-
-            if (report.length === 0) {
-                body.innerHTML = '<tr><td colspan="7"><div class="empty-state">No attendance records found for this period.</div></td></tr>';
-                showAlert('No attendance records found for this period.', 'info');
+        function exportReport() {
+            const chosen = selection();
+            if (!chosen.start || !chosen.end) {
+                showAlert('Choose a start and end date.', 'error');
                 return;
             }
+            setBusy(true);
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    setBusy(false);
+                    showAlert(result.message, 'success');
+                })
+                .withFailureHandler(function(error) {
+                    setBusy(false);
+                    showAlert(errorText(error), 'error');
+                })
+                .exportAttendanceReport(chosen.start, chosen.end, chosen.studentIds);
+        }
 
-            var html = '';
-            report.forEach(function(r) {
-                var rate = r.attendanceRate || 0;
-                var rateClass = rate >= 90 ? 'rate-good' : (rate >= 75 ? 'rate-warn' : 'rate-bad');
-                html += '<tr>' +
-                    '<td>' + escapeHtml(r.studentName) + '</td>' +
-                    '<td>' + escapeHtml(r.studentId) + '</td>' +
-                    '<td>' + escapeHtml(r.present) + '</td>' +
-                    '<td>' + escapeHtml(r.absent) + '</td>' +
-                    '<td>' + escapeHtml(r.late) + '</td>' +
-                    '<td>' + escapeHtml(r.excused) + '</td>' +
-                    '<td class="' + rateClass + '">' + escapeHtml(rate) + '%</td>' +
-                '</tr>';
-            });
-            body.innerHTML = html;
+        function rateText(rate) {
+            return rate === null ? 'n/a' : rate + '%';
+        }
 
-            showAlert('Report generated for ' + report.length + ' student(s).', 'success');
+        function renderReport(result) {
+            const summary = result.summary;
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('rangeText').textContent = result.dateRange.text;
+            document.getElementById('cardStudents').textContent = summary.totalStudents;
+            document.getElementById('cardDays').textContent = summary.schoolDays;
+            document.getElementById('cardRate').textContent = rateText(summary.attendanceRate);
+            document.getElementById('cardPresent').textContent = summary.totalPresent;
+            document.getElementById('cardLate').textContent = summary.totalLate;
+            document.getElementById('cardAbsent').textContent = summary.totalAbsent;
+            document.getElementById('cardExcused').textContent = summary.totalExcused;
+            document.getElementById('policyText').textContent = 'Attendance rate = (present + late) / school days with a record; ' +
+                (result.excludeExcusedFromRate ? 'excused absences are left out (Settings).' : 'excused absences count as absences (Settings).');
+
+            const table = document.getElementById('reportTable');
+            if (!result.report.length) {
+                table.innerHTML = '<div class="empty-state">No students or attendance in this period.</div>';
+            } else {
+                table.innerHTML = '<table><thead><tr><th>Student</th><th>ID</th><th class="number">Days</th><th class="number">Present</th>' +
+                    '<th class="number">Late</th><th class="number">Absent</th><th class="number">Excused</th><th class="number">Rate</th></tr></thead><tbody>' +
+                    result.report.map(function(student) {
+                        const low = options && student.attendanceRate !== null && student.attendanceRate < options.attendanceThreshold;
+                        return '<tr><td>' + escapeHtml(student.studentName) + '</td><td>' + escapeHtml(student.studentId) + '</td>' +
+                            '<td class="number">' + student.totalDays + '</td><td class="number">' + student.present + '</td>' +
+                            '<td class="number">' + student.late + '</td><td class="number">' + student.absent + '</td>' +
+                            '<td class="number">' + student.excused + '</td><td class="number' + (low ? ' low' : '') + '">' + rateText(student.attendanceRate) + '</td></tr>';
+                    }).join('') + '</tbody></table>';
+            }
+
+            const details = document.getElementById('details');
+            const single = result.report.length === 1 ? result.report[0] : null;
+            details.classList.toggle('hidden', !single);
+            if (single) {
+                document.getElementById('detailTable').innerHTML = single.details.length
+                    ? '<table><thead><tr><th>Date</th><th>Status</th><th>Notes</th></tr></thead><tbody>' +
+                        single.details.map(function(detail) {
+                            return '<tr><td>' + escapeHtml(detail.dateText) + '</td><td>' + escapeHtml(detail.status) + '</td><td>' + escapeHtml(detail.notes) + '</td></tr>';
+                        }).join('') + '</tbody></table>'
+                    : '<div class="empty-state">No attendance recorded in this period.</div>';
+            }
+        }
+
+        function showAlert(message, type) {
+            document.getElementById('alerts').innerHTML = '<div class="alert ' + type + '" role="status"><span>' + escapeHtml(message) + '</span></div>';
+        }
+
+        function errorText(error) {
+            return error && error.message ? error.message : String(error);
+        }
+
+        function escapeHtml(text) {
+            return String(text === null || text === undefined ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
     </script>
 </body>

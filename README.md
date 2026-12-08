@@ -1,68 +1,91 @@
 # AttendFlow
 
-**Author:** [Isreal Oyarinde](https://github.com/Primus-Izzy)
+Take student attendance in Google Sheets: mark Present, Absent, Late or Excused in a sidebar, keep a timestamped log, and get attendance reports and at-risk alerts for any date range.
 
-## 1. Summary
+**Author:** [Isreal Oyarinde](https://github.com/Primus-Izzy) · **Repository:** https://github.com/Primus-Izzy/AttendFlow · **Website:** https://primus-izzy.github.io/AttendFlow/
 
-AttendFlow is a Google Sheets add-on designed for educators to efficiently track student attendance. It provides a streamlined system for marking daily attendance, generating comprehensive attendance reports, and identifying patterns of absence or tardiness. This tool helps teachers maintain accurate records, communicate with parents, and ensure students are present for learning.
+## Features
 
-## 2. Core Features
+- **Student roster**: the *Student Roster* sheet is created the first time you open the tracker, with five students marked "(Example)" (with `example.com` addresses) to replace. Add students in the sidebar (IDs STU006, STU007, ... are assigned automatically and never reused) or type them into the sheet. Untick *Active* to hide a student who has left; their history is kept.
+- **Take attendance**: pick a date (today in the spreadsheet's time zone by default), mark each student P, A, L or E, or mark the whole class at once and change the exceptions. Add a note to any marked student. Attendance already saved for the date is loaded automatically, and saving again replaces it.
+- **Attendance log**: every save is appended with a timestamp, the date, student, status, note and the email of the person who saved it to the hidden *_AttendFlow_Log* sheet. Each date also gets a readable copy on a sheet named *Attendance_yyyy_mm_dd*, coloured by status.
+- **Reports**: the *Attendance Reports* dialog shows, for any date range (last 7 days, this month, last 30 days, all records or custom), each student's present, late, absent and excused days and attendance rate, the class totals and, for a single student, every day with notes. **Export to Sheet** writes the *Attendance Report* sheet: a summary per student and an attendance register with one column per school day.
+- **At-risk students**: *Find Attendance Patterns* flags students with a low attendance rate, several absences in a row, frequent lateness, or absences on most Mondays and Fridays over the last 30 days (all adjustable), with a risk level and recent trend, on the *Attendance Patterns* sheet. The sidebar's **Summary** tab shows the class attendance rate, days tracked, students at risk and recent activity.
+- **Settings**: school and teacher names for exported reports, the default grade for new students, the at-risk thresholds, the number of days to analyse, and whether excused absences lower the attendance rate.
 
-*   **Easy Attendance Marking:**
-    *   A simple interface for marking student attendance (Present, Absent, Late, Excused).
-    *   Quickly mark attendance for a whole class or individual students.
-*   **Automated Attendance Log:**
-    *   Automatically logs all attendance entries with timestamps, student names, dates, and status.
-*   **Attendance Reports:**
-    *   Generate detailed attendance reports for individual students or the entire class.
-    *   Reports can include total days present, absent, late, and excused.
-*   **Absence Pattern Identification:**
-    *   Identify patterns of absence or tardiness to flag students who may need intervention.
+How the numbers are calculated: each student has one status per school day (the last one saved). Attendance rate = (present + late) / days with a record, rounded to one decimal; excused absences count as absences unless Settings leaves them out. Dates and date ranges use the spreadsheet's time zone (File > Settings) and include both ends.
 
-## 3. Technical Stack
+## Install
 
-*   **Backend:** Google Apps Script, using `onEdit` triggers for real-time logging and time-driven triggers for report generation.
-*   **Frontend:** A sidebar built with HTML Service for attendance marking and report configuration. The attendance data will be primarily within the Google Sheet itself.
-*   **Data Storage:** All attendance data and student rosters will be stored in the user's Google Sheet.
+**Google Workspace Marketplace:** coming soon.
 
-## 4. Implementation Roadmap
+### Try it from source
 
-### Phase 1: Core Attendance Marking (MVP)
-*   Implement the core functionality of marking student attendance.
-*   Create a simple sidebar UI for selecting students and marking their status.
-*   Automatically log attendance entries to a separate sheet.
+**(a) Without any tools**
 
-### Phase 2: Basic Reports
-*   Generate basic attendance reports (e.g., total present/absent days).
+1. Create a new Google Sheets spreadsheet.
+2. Open **Extensions > Apps Script**.
+3. For each file in [`src/`](src/), create a file with the same name in the Apps Script editor and paste its contents: `Code.gs` (script file), and `Sidebar.html`, `Reports.html`, `Settings.html` and `Styles.html` (HTML files; enter the name without `.html`).
+4. Open **Project Settings**, tick **Show "appsscript.json" manifest file in editor**, then replace the contents of `appsscript.json` with [`src/appsscript.json`](src/appsscript.json).
+5. Save, then reload the spreadsheet. The AttendFlow menu appears under **Extensions**.
 
-### Phase 3: Absence Pattern Identification
-*   Develop logic to identify patterns of absence or tardiness.
-*   Flag students who meet certain criteria (e.g., more than 3 unexcused absences).
+**(b) With clasp**
 
-### Phase 4: Parent Communication & Integration
-*   Explore options for sending automated attendance notifications to parents.
-*   Integrate with Google Classroom for student rosters.
+```bash
+npm install
+npm run deploy -- login     # sign in to Google once
+npm run deploy -- setup     # creates the Apps Script project and .clasp.json
+npm run deploy -- push      # uploads src/
+```
 
-## 5. Market and Competition
+Then, in the Apps Script editor (`npm run deploy -- open`), choose **Deploy > Test deployments > Install** and open a spreadsheet to try it.
 
-*   **Target Audience:** K-12 teachers, school administrators, and tutors.
-*   **Key Competitors:** Dedicated Student Information Systems (SIS) with attendance modules. Many Google Sheets attendance templates exist.
-*   **Competitive Advantage:**
-    *   **Simplicity:** Provides a straightforward approach to attendance tracking without the complexity of larger systems.
-    *   **Integration:** Seamlessly integrated with Google Sheets.
-    *   **Cost-Effective:** A free alternative to paid attendance management systems.
+## Usage
 
-## 6. Go-To-Market Strategy
+1. **Extensions > AttendFlow > Open Attendance Tracker.** The *Student Roster* sheet is created with five example students.
+2. Replace the examples with your class: type them into the *Student Roster* sheet (each needs a unique *Student ID*), or use **Extensions > AttendFlow > Student Roster Manager** to add them in the sidebar.
+3. **Extensions > AttendFlow > Mark Today's Attendance**: click **All Present**, then mark the exceptions (A, L or E) and add notes. Click **Save Attendance**. To correct a day, pick its date, change the marks and save again.
+4. **Extensions > AttendFlow > Attendance Reports**: choose a period and, optionally, one student. Click **Export to Sheet** for the *Attendance Report* sheet, which you can print or download (File > Download). **Export Reports** in the menu opens the same dialog for this month.
+5. **Extensions > AttendFlow > Find Attendance Patterns** writes the *Attendance Patterns* sheet, opens it and tells you how many students were analysed and flagged (or that nothing was recorded in the window); the sidebar's **Summary** tab shows the same alerts.
+6. **Extensions > AttendFlow > Settings** sets the thresholds and report details; **About** shows the version.
 
-*   **Positioning:** "Simplify attendance, focus on teaching."
-*   **Distribution:** Publish on the Google Workspace Marketplace.
-*   **Content:** Create tutorials on efficient classroom management and how AttendFlow can save teachers time.
+To see the log, use **View > Hidden sheets > _AttendFlow_Log**. Edit attendance in the sidebar rather than in the log or the daily sheets: reports are calculated from the log.
 
-## 7. Technical Feasibility and Quotas
+## Permissions
 
-*   The application is technically feasible using Google Apps Script.
-*   **Quotas to consider:**
-    *   **Script runtime:** Processing a very large number of students or attendance entries could be slow.
-*   **Important Considerations:**
-    *   The add-on will handle sensitive student data, so security and privacy considerations are paramount.
-    *   The user interface should be designed to be as clear and simple as possible for educators.
+| Scope | Why |
+|---|---|
+| `https://www.googleapis.com/auth/spreadsheets.currentonly` | Create and update the roster, the attendance log, the daily attendance sheets and the report and patterns sheets in the spreadsheet where you use the add-on, and read them for the sidebar and dialogs. It cannot open any other file. |
+| `https://www.googleapis.com/auth/script.container.ui` | Show the AttendFlow menu, the Attendance Tracker sidebar and the Reports and Settings dialogs inside Google Sheets. |
+| `https://www.googleapis.com/auth/userinfo.email` | Read your email address to record who saved each attendance entry in the log. |
+
+## Privacy
+
+AttendFlow reads and writes only the spreadsheet you use it in. Student names, IDs, contact details, attendance and notes stay in that spreadsheet in your Google account; anyone you share the spreadsheet with can see them, including the hidden log. The log records the email address of the person who saved each entry. Settings and the last student number are stored in the spreadsheet's document properties. AttendFlow does not send email, does not call any external service, and does not collect analytics.
+
+## Development
+
+```bash
+npm install
+npm test          # static checks, runtime smoke tests and unit tests (node:test)
+npm run test:ui   # renders the sidebar and dialogs in headless Chromium (needs: npx playwright install chromium)
+npm run check     # readable static-check report
+```
+
+Layout:
+
+- `src/` - the add-on: `Code.gs` (server), `Sidebar.html`, `Reports.html`, `Settings.html`, `Styles.html` (shared CSS), `appsscript.json`
+- `test/` - unit tests (`attendflow.test.mjs`) plus the generic static and smoke tests
+- `test-ui/` - browser tests: the generic click-through (`ui.test.mjs`) and the scripted main flows (`attendflow-flows.test.mjs`)
+- `tools/` - static checker, Apps Script mock runtime, UI harness and clasp deploy helper
+- `specs/` - original design notes; they describe a much larger school system (parent SMS alerts, QR check-in, SIS integrations) than this add-on implements
+
+See [TESTING.md](TESTING.md) for the test report and [CHANGELOG.md](CHANGELOG.md) for changes.
+
+## Contributing
+
+Issues and pull requests are welcome on GitHub: https://github.com/Primus-Izzy/AttendFlow. Please run `npm test` and `npm run test:ui` before opening a pull request.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
